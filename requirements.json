@@ -318,6 +318,14 @@
       ]
     },
     {
+      "id": "REQ-042",
+      "description": "Workflow tests the composite action defined in generate-sbom/action.yml on the GitHub-hosted Ubuntu runner labeled ubuntu-latest.",
+      "runner": "ubuntu-latest",
+      "tests": [
+        "GenerateSbom.Workflow.Tests"
+      ]
+    },
+    {
       "id": "REQ-043",
       "description": "Workflow tests the composite action defined in refresh-vipm-lock/action.yml on the GitHub-hosted Ubuntu runner labeled ubuntu-latest.",
       "runner": "ubuntu-latest",
@@ -331,6 +339,14 @@
       "runner": "ubuntu-latest",
       "tests": [
         "UpdateVipmDependencies.Workflow.Tests"
+      ]
+    },
+    {
+      "id": "REQ-045",
+      "description": "Workflow tests the composite action defined in build-vip-docker-linux/action.yml, which builds a VI Package with the VIPM CLI inside the NI LabVIEW Linux container on the GitHub-hosted Ubuntu runner labeled ubuntu-latest, with an optional project pre-build hook.",
+      "runner": "ubuntu-latest",
+      "tests": [
+        "BuildVipDockerLinux.Workflow.Tests"
       ]
     },
     {

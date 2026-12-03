@@ -284,7 +284,68 @@ function Invoke-BuildSpecDockerLinux {
     
     return $result
 }
+# Builds a VI Package from a VIPB inside the NI LabVIEW Linux Docker container using the VIPM CLI.
+# VipbPath: Path to the VIPB file relative to the workspace (may be created by PreBuildScript).
+# LabVIEWVersion: LabVIEW container release in YYYYq1 or YYYYq3 form (default: "2026q1").
+# DockerImage: Docker image name (default: "nationalinstruments/labview").
+# ImageTag: Docker image tag (default: "<LabVIEWVersion>-linux").
+# SourceDirectory: VIPB source folder; relative to the workspace or an absolute container path (default: workspace root).
+# OutputDirectory: Directory relative to the workspace that receives the built packages (default: "builds/vip").
+# LogDirectory: Directory relative to the workspace that receives build logs (default: "builds/logs/vip-linux").
+# PreBuildScript: Optional bash script relative to the workspace, run in the container after VIPM activation.
+# VipmSerialNumber: VIPM Pro serial number.
+# VipmFullName: Name used for VIPM Pro activation.
+# VipmEmail: Email used for VIPM Pro activation.
+# VipmDebUrl: URL for the VIPM Linux package.
+# VipmDebSha256: Expected SHA256 of the VIPM Linux package; skipped when empty.
+# BuildTimeoutSeconds: Timeout passed to vipm build (default: "900").
+# DesktopLivelinessTimeout: VIPM desktop liveliness timeout in seconds (default: "300").
+# DryRun: If set, prints the command instead of executing it.
+function Invoke-BuildVipDockerLinux {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] [string] $VipbPath,
+        [Parameter()] [string] $LabVIEWVersion = "2026q1",
+        [Parameter()] [string] $DockerImage = "nationalinstruments/labview",
+        [Parameter()] [string] $ImageTag = "",
+        [Parameter()] [string] $SourceDirectory = ".",
+        [Parameter()] [string] $OutputDirectory = "builds/vip",
+        [Parameter()] [string] $LogDirectory = "builds/logs/vip-linux",
+        [Parameter()] [string] $PreBuildScript = "",
+        [Parameter()] [string] $VipmSerialNumber = "",
+        [Parameter()] [string] $VipmFullName = "",
+        [Parameter()] [string] $VipmEmail = "",
+        [Parameter()] [string] $VipmDebUrl = "https://traffic.libsyn.com/secure/jkinc/vipm_26.3.1-4025_amd64.deb",
+        [Parameter()] [string] $VipmDebSha256 = "",
+        [Parameter()] [string] $BuildTimeoutSeconds = "900",
+        [Parameter()] [string] $DesktopLivelinessTimeout = "300",
+        [switch] $DryRun
+    )
+    Write-Information "Invoking BuildVipDockerLinux" -InformationAction Continue
 
+    $result = Invoke-OpenSourceActionScript `
+        -ScriptSegments @('build-vip-docker-linux', 'BuildVipDockerLinux.ps1') `
+        -Arguments @{
+            VipbPath                 = $VipbPath
+            LabVIEWVersion           = $LabVIEWVersion
+            DockerImage              = $DockerImage
+            ImageTag                 = $ImageTag
+            SourceDirectory          = $SourceDirectory
+            OutputDirectory          = $OutputDirectory
+            LogDirectory             = $LogDirectory
+            PreBuildScript           = $PreBuildScript
+            VipmSerialNumber         = $VipmSerialNumber
+            VipmFullName             = $VipmFullName
+            VipmEmail                = $VipmEmail
+            VipmDebUrl               = $VipmDebUrl
+            VipmDebSha256            = $VipmDebSha256
+            BuildTimeoutSeconds      = $BuildTimeoutSeconds
+            DesktopLivelinessTimeout = $DesktopLivelinessTimeout
+        } `
+        -DryRun:$DryRun
+
+    return $result
+}
 # Builds LabVIEW build specification using Windows Docker container.
 # MinimumSupportedLVVersion: LabVIEW version for the build (e.g., "2021", "2026").
 # SupportedBitness: Bitness of the LabVIEW environment ("32" or "64").
@@ -787,6 +848,8 @@ function Invoke-SetupNipm {
 # VipmDebUrl: URL for the VIPM Linux .deb package.
 # DockerImage: Docker image name (default: "nationalinstruments/labview").
 # ImageTag: Docker image tag (default: "latest-linux").
+# ManifestFilename: Manifest filename relative to WorkingDirectory (default: "vipm.toml").
+# LockFilename: Lock filename relative to WorkingDirectory (default: "vipm.lock").
 # DryRun: If set, prints the command instead of executing it.
 function Invoke-RefreshVipmLock {
     [CmdletBinding()]
@@ -801,6 +864,8 @@ function Invoke-RefreshVipmLock {
         [Parameter()] [string] $VipmDebUrl = "https://traffic.libsyn.com/secure/jkinc/vipm_26.3.1-4025_amd64.deb",
         [Parameter()] [string] $DockerImage = "nationalinstruments/labview",
         [Parameter()] [string] $ImageTag = "latest-linux",
+        [Parameter()] [string] $ManifestFilename = "vipm.toml",
+        [Parameter()] [string] $LockFilename = "vipm.lock",
         [switch] $DryRun
     )
     Write-Information "Invoking RefreshVipmLock" -InformationAction Continue
@@ -827,6 +892,8 @@ function Invoke-RefreshVipmLock {
             VipmDebUrl       = $VipmDebUrl
             DockerImage      = $DockerImage
             ImageTag         = $ImageTag
+            ManifestFilename = $ManifestFilename
+            LockFilename     = $LockFilename
         } `
         -DryRun:$DryRun
 
@@ -843,6 +910,9 @@ function Invoke-RefreshVipmLock {
 # VipmDebUrl: URL for the VIPM Linux .deb package.
 # DockerImage: Docker image name (default: "nationalinstruments/labview").
 # ImageTag: Docker image tag (default: "latest-linux").
+# ManifestFilename: Manifest filename relative to WorkingDirectory (default: "vipm.toml").
+# LockFilename: Lock filename relative to WorkingDirectory (default: "vipm.lock").
+# IncludeDevDependencies: If set, also bumps packages declared under [dev-dependencies].
 # DryRun: If set, prints the command instead of executing it.
 function Invoke-UpdateVipmDependencies {
     [CmdletBinding()]
@@ -856,6 +926,9 @@ function Invoke-UpdateVipmDependencies {
         [Parameter()] [string] $VipmDebUrl = "https://traffic.libsyn.com/secure/jkinc/vipm_26.3.1-4025_amd64.deb",
         [Parameter()] [string] $DockerImage = "nationalinstruments/labview",
         [Parameter()] [string] $ImageTag = "latest-linux",
+        [Parameter()] [string] $ManifestFilename = "vipm.toml",
+        [Parameter()] [string] $LockFilename = "vipm.lock",
+        [switch] $IncludeDevDependencies,
         [switch] $DryRun
     )
     Write-Information "Invoking UpdateVipmDependencies" -InformationAction Continue
@@ -881,6 +954,9 @@ function Invoke-UpdateVipmDependencies {
             VipmDebUrl       = $VipmDebUrl
             DockerImage      = $DockerImage
             ImageTag         = $ImageTag
+            ManifestFilename = $ManifestFilename
+            LockFilename     = $LockFilename
+            IncludeDevDependencies = $IncludeDevDependencies
         } `
         -DryRun:$DryRun
 
@@ -893,6 +969,7 @@ function Invoke-UpdateVipmDependencies {
 # BaseBranch: Branch to compare against for changed files (used when generating config).
 # LabviewVersion: LabVIEW Docker image version tag.
 # DockerImage: Full Docker image name.
+# DependencyFile: Optional TOML file (relative to the workspace) listing VIPM packages to install before analysis; Linux images only.
 # DryRun: If set, prints the command instead of executing it.
 # gcliPath: Optional path prepended to PATH for locating the g CLI.
 function Invoke-ViaLvDocker {
@@ -903,6 +980,7 @@ function Invoke-ViaLvDocker {
         [Parameter()] [string] $BaseBranch = 'origin/develop',
         [Parameter()] [string] $LabviewVersion = '2026q1-linux',
         [Parameter()] [string] $DockerImage = 'nationalinstruments/labview',
+        [Parameter()] [string] $DependencyFile = '',
         [Parameter()] [switch] $DryRun,
         [Parameter()] [string] $gcliPath
     )
@@ -913,6 +991,58 @@ function Invoke-ViaLvDocker {
         BaseBranch      = $BaseBranch
         LabviewVersion  = $LabviewVersion
         DockerImage     = $DockerImage
+        DependencyFile  = $DependencyFile
     }
     return Invoke-OpenSourceActionScript -ScriptSegments @('via-lv-docker','RunViaLvDocker.ps1') -Arguments $args -DryRun:$DryRun -gcliPath $gcliPath
+}
+
+# Generates a CycloneDX SBOM for a LabVIEW build spec using `vipm sbom`.
+# Assumes VIPM CLI is already installed/activated and LabVIEW is available on
+# the runner; the caller is responsible for that (same as ni/labview-icon-editor#540's
+# own "Install VIPM CLI" step).
+# LvprojPath: Path to the .lvproj file to scan.
+# LabVIEWVersion: LabVIEW version (YYYY).
+# LabVIEWBitness: "32" or "64".
+# BuildSpecName: Name of the build specification to scope the SBOM to.
+# TargetName: LabVIEW project target containing the build spec (default: "My Computer").
+# ProductName: Name recorded in the SBOM's metadata.component.
+# ProductVersion: Version recorded in the SBOM's metadata.component.
+# OutputPath: Output file path for the generated SBOM.
+# Format: SBOM output format (default: "cyclonedx").
+# SchemaVersion: CycloneDX schema version (default: "1.5").
+# DryRun: If set, prints the command instead of executing it.
+function Invoke-GenerateSbom {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][Alias('ProjectPath', 'ProjectFile')] [string] $LvprojPath,
+        [Parameter(Mandatory)][Alias('LVVersion', 'MinimumSupportedLVVersion')] [string] $LabVIEWVersion,
+        [Parameter(Mandatory)][Alias('LVBitness', 'SupportedBitness')] [string] $LabVIEWBitness,
+        [Parameter(Mandatory)][Alias('Build_Spec')] [string] $BuildSpecName,
+        [Parameter()] [string] $TargetName = "My Computer",
+        [Parameter()] [string] $ProductName = "",
+        [Parameter()] [string] $ProductVersion = "",
+        [Parameter(Mandatory)] [string] $OutputPath,
+        [Parameter()] [string] $Format = "cyclonedx",
+        [Parameter()] [string] $SchemaVersion = "1.5",
+        [switch] $DryRun
+    )
+    Write-Information "Invoking GenerateSbom" -InformationAction Continue
+
+    $result = Invoke-OpenSourceActionScript `
+        -ScriptSegments @('generate-sbom', 'GenerateSbom.ps1') `
+        -Arguments @{
+            LvprojPath     = $LvprojPath
+            LabVIEWVersion = $LabVIEWVersion
+            LabVIEWBitness = $LabVIEWBitness
+            BuildSpecName  = $BuildSpecName
+            TargetName     = $TargetName
+            ProductName    = $ProductName
+            ProductVersion = $ProductVersion
+            OutputPath     = $OutputPath
+            Format         = $Format
+            SchemaVersion  = $SchemaVersion
+        } `
+        -DryRun:$DryRun
+
+    return $result
 }
