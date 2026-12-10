@@ -22,7 +22,7 @@
         },
         {
           "name": "Upload log (32-bit)",
-          "uses": "actions/upload-artifact@v4",
+          "uses": "actions/upload-artifact@v7",
           "with": {
             "name": "close-labview-32.log",
             "path": "${{ github.workspace }}/scripts/close-labview/close-labview.log",
@@ -41,7 +41,7 @@
         },
         {
           "name": "Upload log (64-bit)",
-          "uses": "actions/upload-artifact@v4",
+          "uses": "actions/upload-artifact@v7",
           "with": {
             "name": "close-labview-64.log",
             "path": "${{ github.workspace }}/scripts/close-labview/close-labview.log",

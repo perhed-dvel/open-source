@@ -55,7 +55,7 @@ jobs:
             "DockerImage": "nationalinstruments/labview"
           }'
       - name: Upload VI Analyzer Report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: vi-analyzer-report

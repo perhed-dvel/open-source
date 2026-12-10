@@ -27,7 +27,7 @@
           "run": "if [[ -f release.json ]]; then\n  echo 'present=true' >> \"$GITHUB_OUTPUT\"\nelse\n  echo 'present=false' >> \"$GITHUB_OUTPUT\"\nfi"
         },
         {
-          "uses": "actions/upload-artifact@v4",
+          "uses": "actions/upload-artifact@v7",
           "if": "steps.check.outputs.present == 'true'",
           "with": {
             "name": "release-metadata",
@@ -119,7 +119,7 @@
           "run": "if (Test-Path \"tests/pester\") {\n  $cfg = New-PesterConfiguration\n  $cfg.Run.Path = './tests/pester'\n  $cfg.TestResult.Enabled = $false\n  $cfg.Run.Exit = $true\n  Invoke-Pester -Configuration $cfg\n}\n"
         },
         {
-          "uses": "actions/upload-artifact@v4",
+          "uses": "actions/upload-artifact@v7",
           "if": "always()",
           "with": {
             "name": "pester-junit-${{ matrix.os }}-${{ matrix.runner_type }}",
@@ -178,7 +178,7 @@
           "run": "cat artifacts/linux/traceability-matrix.md >> \"$GITHUB_STEP_SUMMARY\""
         },
         {
-          "uses": "actions/upload-artifact@v4",
+          "uses": "actions/upload-artifact@v7",
           "if": "(success() || failure()) && !cancelled()",
           "with": {
             "name": "traceability-matrix",

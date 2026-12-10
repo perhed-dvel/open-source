@@ -23,7 +23,7 @@
         },
         {
           "name": "Upload prepared source",
-          "uses": "actions/upload-artifact@v4",
+          "uses": "actions/upload-artifact@v7",
           "with": {
             "name": "prepared-source",
             "path": "scripts/prepare-labview-source/prepared-source.zip"

@@ -75,7 +75,7 @@ runs:
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Upload VI comparison reports
       if: ${{ inputs.dry_run != 'true' }}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: vi-comparison-reports
         path: ${{ inputs.working_directory != '' && format('{0}/{1}', inputs.working_directory, inputs.report_directory) || inputs.report_directory }}

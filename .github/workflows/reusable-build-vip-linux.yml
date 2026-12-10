@@ -146,7 +146,7 @@ jobs:
 
       - name: Upload VIP
         if: success()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: ${{ steps.names.outputs.vip_artifact_name }}
           path: ${{ inputs.output_directory }}/*.vip
@@ -155,7 +155,7 @@ jobs:
 
       - name: Upload build logs
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: ${{ steps.names.outputs.logs_artifact_name }}
           path: ${{ inputs.log_directory }}/**

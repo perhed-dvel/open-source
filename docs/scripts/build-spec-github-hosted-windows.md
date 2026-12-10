@@ -82,7 +82,7 @@ jobs:
           commit: ${{ github.sha }}
 
       - name: Upload Built PPL
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lv_icon_x86_v1.0.0.1
           path: builds/*.spec

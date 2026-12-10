@@ -16,7 +16,7 @@ jobs:
           working_directory: '${{ github.workspace }}/scripts/close-labview'
           dry_run: true
       - name: Upload log (32-bit)
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: close-labview-32.log
           path: '${{ github.workspace }}/scripts/close-labview/close-labview.log'
@@ -29,7 +29,7 @@ jobs:
           working_directory: '${{ github.workspace }}/scripts/close-labview'
           dry_run: true
       - name: Upload log (64-bit)
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: close-labview-64.log
           path: '${{ github.workspace }}/scripts/close-labview/close-labview.log'

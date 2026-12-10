@@ -93,7 +93,7 @@ pwsh -File actions/Invoke-OSAction.ps1 -ActionName build-vip-docker-linux -ArgsJ
     vipm_serial_number: ${{ secrets.VIPM_SERIAL_NUMBER }}
     vipm_full_name: ${{ secrets.VIPM_FULL_NAME }}
     vipm_email: ${{ secrets.VIPM_EMAIL }}
-- uses: actions/upload-artifact@v4
+- uses: actions/upload-artifact@v7
   with:
     name: vip-${{ steps.vip.outputs.package_version }}
     path: ${{ steps.vip.outputs.output_directory }}/*.vip

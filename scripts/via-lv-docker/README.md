@@ -63,7 +63,7 @@ jobs:
           base-branch: origin/${{ github.event.pull_request.base.ref }}
 
       - name: Upload Report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: vi-analyzer-report
@@ -93,7 +93,7 @@ jobs:
           config-path: '.github/via-config.viancfg'
 
       - name: Upload Report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: vi-analyzer-report
@@ -131,7 +131,7 @@ jobs:
           base-branch: origin/${{ github.event.pull_request.base.ref || 'develop' }}
 
       - name: Upload Report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: vi-analyzer-report
