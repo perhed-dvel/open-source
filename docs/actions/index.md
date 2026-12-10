@@ -12,8 +12,10 @@ List of available GitHub Actions.
 - [build-vip-docker-linux](./build-vip-docker-linux.md): Build a VI package with the VIPM CLI inside the NI LabVIEW Linux Docker container.
 - [build](./build.md): Automate building the LabVIEW Icon Editor project, including cleaning, building libraries, and packaging.
 - [close-labview](./close-labview.md): Gracefully close a running LabVIEW instance via g-cli.
+- [create-comparison-report](./create-comparison-report.md): Compare changed VIs with LabVIEWCLI CreateComparisonReport inside a Windows LabVIEW container.
 - [configure-labview](./configure-labview.md): Configures LabVIEW settings by updating the `LabVIEW.ini` file so that TCP/IP is enabled.
 - [generate-release-notes](./generate-release-notes.md): Generate release notes from the git history and write them to a markdown file.
+- [mass-compile](./mass-compile.md): Mass compile a directory with LabVIEWCLI inside a Windows LabVIEW container.
 - [missing-in-project](./missing-in-project.md): Check that all files in a LabVIEW project are present by scanning for items missing from the `.lvproj`.
 - [modify-vipb-display-info](./modify-vipb-display-info.md): Update display information in a VIPB file and rebuild the VI package.
 - [prepare-labview-source](./prepare-labview-source.md): Run PrepareIESource.vi via g-cli to unzip components and configure LabVIEW for building.
@@ -23,6 +25,7 @@ List of available GitHub Actions.
 - [revert-development-mode](./revert-development-mode.md): Restore the repository from development mode by restoring packaged sources and closing LabVIEW.
 - [run-pester-tests](./run-pester-tests.md): Run PowerShell Pester tests in a repository.
 - [run-unit-tests](./run-unit-tests.md): Run LabVIEW unit tests via the LabVIEW Unit Test Framework CLI and report pass/fail/error using standard exit codes.
+- [run-vi-analyzer](./run-vi-analyzer.md): Run VI Analyzer with LabVIEWCLI inside a Windows LabVIEW container and summarize the HTML report.
 - [set-development-mode](./set-development-mode.md): Configure the repository for development mode by removing packed libraries, adding tokens, preparing sources, and closing LabVIEW.
 - [setup-labview](./setup-labview.md): Downloads and installs LabVIEW Community Edition from an ISO image for CI/CD environments.
 - [setup-lunit](./setup-lunit.md): Installs VI Package Manager (VIPM) and the LUnit for G-CLI package for LabVIEW automation testing.

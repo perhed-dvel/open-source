@@ -1,0 +1,78 @@
+name: 'Create Comparison Report'
+description: 'Compare changed VIs with LabVIEWCLI CreateComparisonReport inside a Windows LabVIEW container'
+inputs:
+  minimum_supported_lv_version:
+    description: 'LabVIEW version year for the comparison (e.g., "2021", "2026").'
+    required: true
+  supported_bitness:
+    description: 'Bitness of the LabVIEW environment ("32" or "64").'
+    required: true
+  base_ref:
+    description: 'Git ref compared against HEAD for changed VIs. Callers need fetch-depth 0.'
+    required: true
+  report_directory:
+    description: 'Directory, relative to the workspace, that receives one HTML report per VI.'
+    required: false
+    default: 'comparison-reports'
+  report_type:
+    description: 'CreateComparisonReport -reportType value.'
+    required: false
+    default: 'HTMLSingleFile'
+  fail_on_difference:
+    description: 'If true, fail the action when a report contains differences.'
+    required: false
+    default: false
+  docker_image:
+    description: 'Docker image name.'
+    required: false
+    default: 'nationalinstruments/labview'
+  image_tag:
+    description: 'Docker image tag.'
+    required: false
+    default: '2026q1-windows'
+  working_directory:
+    description: 'Working directory where the action will run.'
+    required: false
+  log_level:
+    description: 'Verbosity level (ERROR, WARN, INFO, DEBUG).'
+    default: 'INFO'
+    required: false
+  dry_run:
+    description: 'If true, simulate the action without side effects.'
+    default: false
+    required: false
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Dispatch create-comparison-report
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $args = @{
+          MinimumSupportedLVVersion = '${{ inputs.minimum_supported_lv_version }}'
+          SupportedBitness          = '${{ inputs.supported_bitness }}'
+          BaseRef                   = '${{ inputs.base_ref }}'
+          ReportDirectory           = '${{ inputs.report_directory }}'
+          ReportType                = '${{ inputs.report_type }}'
+          FailOnDifference          = ('${{ inputs.fail_on_difference }}' -eq 'true')
+          DockerImage               = '${{ inputs.docker_image }}'
+          ImageTag                  = '${{ inputs.image_tag }}'
+        }
+        $params = @{
+          ActionName = 'create-comparison-report'
+          ArgsJson   = ($args | ConvertTo-Json -Compress)
+          LogLevel   = '${{ inputs.log_level }}'
+        }
+        if ('${{ inputs.dry_run }}' -eq 'true') { $params['DryRun'] = $true }
+        if ('${{ inputs.working_directory }}') { $params['WorkingDirectory'] = '${{ inputs.working_directory }}' }
+        & '${{ github.action_path }}/../actions/Invoke-OSAction.ps1' @params
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Upload VI comparison reports
+      if: ${{ inputs.dry_run != 'true' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: vi-comparison-reports
+        path: ${{ inputs.working_directory != '' && format('{0}/{1}', inputs.working_directory, inputs.report_directory) || inputs.report_directory }}
+        retention-days: 7
+        if-no-files-found: warn

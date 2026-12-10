@@ -1046,3 +1046,105 @@ function Invoke-GenerateSbom {
 
     return $result
 }
+
+# Mass compiles a directory with LabVIEWCLI inside a Windows LabVIEW container.
+# MinimumSupportedLVVersion: LabVIEW version year for the compile (for example 2026).
+# SupportedBitness: Bitness of the LabVIEW environment ("32" or "64").
+# DirectoryToCompile: Directory to mass compile, relative to the workspace.
+# MassCompileLogFile: Optional log file path, relative to the workspace.
+# NumOfVIsToCache: Optional number of VIs to cache. Values below 0 omit the argument.
+# DockerImage: Docker image name.
+# ImageTag: Docker image tag.
+# DryRun: If set, prints the command instead of executing it.
+function Invoke-MassCompile {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] [string] $MinimumSupportedLVVersion,
+        [Parameter(Mandatory)] [string] $SupportedBitness,
+        [Parameter(Mandatory)] [string] $DirectoryToCompile,
+        [Parameter()] [string] $MassCompileLogFile = '',
+        [Parameter()] [int] $NumOfVIsToCache = -1,
+        [Parameter()] [string] $DockerImage = 'nationalinstruments/labview',
+        [Parameter()] [string] $ImageTag = '2026q1-windows',
+        [switch] $DryRun
+    )
+    Write-Information "Invoking MassCompile" -InformationAction Continue
+    $arguments = @{
+        MinimumSupportedLVVersion = $MinimumSupportedLVVersion
+        SupportedBitness          = $SupportedBitness
+        DirectoryToCompile        = $DirectoryToCompile
+        MassCompileLogFile        = $MassCompileLogFile
+        NumOfVIsToCache           = $NumOfVIsToCache
+        DockerImage               = $DockerImage
+        ImageTag                  = $ImageTag
+    }
+    return Invoke-OpenSourceActionScript -ScriptSegments @('mass-compile', 'MassCompile.ps1') -Arguments $arguments -DryRun:$DryRun
+}
+
+# Runs VI Analyzer with LabVIEWCLI inside a Windows LabVIEW container.
+# MinimumSupportedLVVersion: LabVIEW version year for the analysis (for example 2026).
+# SupportedBitness: Bitness of the LabVIEW environment ("32" or "64").
+# ConfigPath: Path to the VI Analyzer configuration file, relative to the workspace.
+# ReportPath: HTML report path, relative to the workspace.
+# DockerImage: Docker image name.
+# ImageTag: Docker image tag.
+# DryRun: If set, prints the command instead of executing it.
+function Invoke-RunViAnalyzer {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] [string] $MinimumSupportedLVVersion,
+        [Parameter(Mandatory)] [string] $SupportedBitness,
+        [Parameter(Mandatory)] [string] $ConfigPath,
+        [Parameter()] [string] $ReportPath = 'vi-analyzer-report.htm',
+        [Parameter()] [string] $DockerImage = 'nationalinstruments/labview',
+        [Parameter()] [string] $ImageTag = '2026q1-windows',
+        [switch] $DryRun
+    )
+    Write-Information "Invoking RunViAnalyzer" -InformationAction Continue
+    $arguments = @{
+        MinimumSupportedLVVersion = $MinimumSupportedLVVersion
+        SupportedBitness          = $SupportedBitness
+        ConfigPath                = $ConfigPath
+        ReportPath                = $ReportPath
+        DockerImage               = $DockerImage
+        ImageTag                  = $ImageTag
+    }
+    return Invoke-OpenSourceActionScript -ScriptSegments @('run-vi-analyzer', 'RunViAnalyzer.ps1') -Arguments $arguments -DryRun:$DryRun
+}
+
+# Compares changed VIs with LabVIEWCLI CreateComparisonReport inside a Windows container.
+# MinimumSupportedLVVersion: LabVIEW version year for the comparison (for example 2026).
+# SupportedBitness: Bitness of the LabVIEW environment ("32" or "64").
+# BaseRef: Git ref compared against HEAD for changed VIs.
+# ReportDirectory: Directory, relative to the workspace, that receives one HTML report per VI.
+# ReportType: CreateComparisonReport report type.
+# FailOnDifference: When true, fail the action if a report contains differences.
+# DockerImage: Docker image name.
+# ImageTag: Docker image tag.
+# DryRun: If set, prints the command instead of executing it.
+function Invoke-CreateComparisonReport {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] [string] $MinimumSupportedLVVersion,
+        [Parameter(Mandatory)] [string] $SupportedBitness,
+        [Parameter(Mandatory)] [string] $BaseRef,
+        [Parameter()] [string] $ReportDirectory = 'comparison-reports',
+        [Parameter()] [string] $ReportType = 'HTMLSingleFile',
+        [Parameter()] [bool] $FailOnDifference = $false,
+        [Parameter()] [string] $DockerImage = 'nationalinstruments/labview',
+        [Parameter()] [string] $ImageTag = '2026q1-windows',
+        [switch] $DryRun
+    )
+    Write-Information "Invoking CreateComparisonReport" -InformationAction Continue
+    $arguments = @{
+        MinimumSupportedLVVersion = $MinimumSupportedLVVersion
+        SupportedBitness          = $SupportedBitness
+        BaseRef                   = $BaseRef
+        ReportDirectory           = $ReportDirectory
+        ReportType                = $ReportType
+        FailOnDifference          = $FailOnDifference
+        DockerImage               = $DockerImage
+        ImageTag                  = $ImageTag
+    }
+    return Invoke-OpenSourceActionScript -ScriptSegments @('create-comparison-report', 'CreateComparisonReport.ps1') -Arguments $arguments -DryRun:$DryRun
+}

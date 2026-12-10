@@ -1,6 +1,6 @@
 @{
   RootModule            = 'OpenSourceActions.psm1'
-  ModuleVersion         = '1.2.0'
+  ModuleVersion         = '1.3.0'
   GUID                  = '8c0a64c5-6a52-4d7e-9f74-8f79f21f1b2c'
   Author                = 'LabVIEW Community CI/CD'
   CompanyName           = 'LabVIEW Community'
@@ -22,8 +22,10 @@
     'Invoke-BuildVipDockerLinux'
     'Invoke-CloseLabVIEW'
     'Invoke-ConfigureLabview'
+    'Invoke-CreateComparisonReport'
     'Invoke-GenerateReleaseNotes'
     'Invoke-GenerateSbom'
+    'Invoke-MassCompile'
     'Invoke-MissingInProject'
     'Invoke-ModifyVIPBDisplayInfo'
     'Invoke-PrepareLabVIEWSource'
@@ -33,6 +35,7 @@
     'Invoke-RevertDevelopmentMode'
     'Invoke-RunPesterTests'
     'Invoke-RunUnitTests'
+    'Invoke-RunViAnalyzer'
     'Invoke-SetDevelopmentMode'
     'Invoke-SetupLabview'
     'Invoke-SetupLunit'
@@ -46,7 +49,8 @@
       ReleaseNotes = @(
         '1.0.0 - Initial release: adapters for apply-vipc, build-lvlibp, missing-in-project, run-unit-tests; Format-UnitTestReport helper; discovery flags; DryRun; cross-platform g-cli support.'
         '1.1.0 - Add generate-sbom adapter: minimal CycloneDX SBOM generation via vipm sbom, assuming VIPM is already installed/activated on the runner.'
-  '1.1.1 - Fix Invoke-GenerateSbom dispatcher DryRun compatibility with aliases and optional product metadata; make update-vipm-dependencies fail when a package cannot be resolved or updated.'
+        '1.1.1 - Fix Invoke-GenerateSbom dispatcher DryRun compatibility with aliases and optional product metadata; make update-vipm-dependencies fail when a package cannot be resolved or updated.'
+        '1.3.0 - Add Windows-container LabVIEWCLI actions: mass-compile, run-vi-analyzer, and create-comparison-report.'
       )
     }
   }

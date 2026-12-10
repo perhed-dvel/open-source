@@ -57,8 +57,10 @@ nav:
           - Build VI Package: actions/build-vi-package.md
           - Build VIP Docker Linux: actions/build-vip-docker-linux.md
           - Close LabVIEW: actions/close-labview.md
+          - Create Comparison Report: actions/create-comparison-report.md
           - Generate Release Notes: actions/generate-release-notes.md
           - Generate SBOM: actions/generate-sbom.md
+          - Mass Compile: actions/mass-compile.md
           - Missing in Project: actions/missing-in-project.md
           - Modify VIPB Display Info: actions/modify-vipb-display-info.md
           - Prepare LabVIEW Source: actions/prepare-labview-source.md
@@ -67,6 +69,7 @@ nav:
           - Revert Development Mode: actions/revert-development-mode.md
           - Run Pester Tests: actions/run-pester-tests.md
           - Run Unit Tests: actions/run-unit-tests.md
+          - Run VI Analyzer: actions/run-vi-analyzer.md
           - Set Development Mode: actions/set-development-mode.md
           - Setup MkDocs: actions/setup-mkdocs.md
           - VIA LV Docker: actions/via-lv-docker.md

@@ -350,6 +350,27 @@
       ]
     },
     {
+      "id": "REQ-046",
+      "description": "Mass compile a workspace directory with LabVIEWCLI MassCompile inside a Windows LabVIEW container.",
+      "tests": [
+        "MassCompile.Workflow.Tests"
+      ]
+    },
+    {
+      "id": "REQ-047",
+      "description": "Run VI Analyzer with LabVIEWCLI RunVIAnalyzer inside a Windows LabVIEW container and summarize the HTML report.",
+      "tests": [
+        "RunViAnalyzer.Workflow.Tests"
+      ]
+    },
+    {
+      "id": "REQ-048",
+      "description": "Create HTML comparison reports for LabVIEW files changed from a base ref, using LabVIEWCLI CreateComparisonReport inside a Windows LabVIEW container.",
+      "tests": [
+        "CreateComparisonReport.Workflow.Tests"
+      ]
+    },
+    {
       "id": "REQIE-001",
       "description": "After checking out the LabVIEW icon editor repository, PreSequence: The sequencer shall enumerate and record the build matrix used by the workflow (LabVIEW versions and bitness). Acceptance: a 'matrix.json' file exists listing each tuple {\"lv-version\": \"2021\"|\"2023\", \"bitness\": \"32\"|\"64\"} with at least [ [\"2021\",\"32\"], [\"2021\",\"64\"], [\"2023\",\"64\"] ]. g-cli is expected at 'C:\\Program Files\\G-CLI\\bin\\g-cli.exe'.",
       "skip_dry_run": true,

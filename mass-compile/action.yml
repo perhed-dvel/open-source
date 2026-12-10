@@ -1,0 +1,65 @@
+name: 'Mass Compile'
+description: 'Mass compile a directory with LabVIEWCLI inside a Windows LabVIEW container'
+inputs:
+  minimum_supported_lv_version:
+    description: 'LabVIEW version year for the compile (e.g., "2021", "2026").'
+    required: true
+  supported_bitness:
+    description: 'Bitness of the LabVIEW environment ("32" or "64").'
+    required: true
+  directory_to_compile:
+    description: 'Directory to mass compile, relative to the workspace.'
+    required: true
+  mass_compile_log_file:
+    description: 'Optional log file path, relative to the workspace.'
+    required: false
+    default: ''
+  num_vis_to_cache:
+    description: 'Optional number of VIs to cache. Omit to use the LabVIEWCLI default.'
+    required: false
+    default: ''
+  docker_image:
+    description: 'Docker image name.'
+    required: false
+    default: 'nationalinstruments/labview'
+  image_tag:
+    description: 'Docker image tag.'
+    required: false
+    default: '2026q1-windows'
+  working_directory:
+    description: 'Working directory where the action will run.'
+    required: false
+  log_level:
+    description: 'Verbosity level (ERROR, WARN, INFO, DEBUG).'
+    default: 'INFO'
+    required: false
+  dry_run:
+    description: 'If true, simulate the action without side effects.'
+    default: false
+    required: false
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Dispatch mass-compile
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $args = @{
+          MinimumSupportedLVVersion = '${{ inputs.minimum_supported_lv_version }}'
+          SupportedBitness          = '${{ inputs.supported_bitness }}'
+          DirectoryToCompile        = '${{ inputs.directory_to_compile }}'
+          MassCompileLogFile        = '${{ inputs.mass_compile_log_file }}'
+          DockerImage               = '${{ inputs.docker_image }}'
+          ImageTag                  = '${{ inputs.image_tag }}'
+        }
+        if ('${{ inputs.num_vis_to_cache }}') { $args['NumOfVIsToCache'] = [int]'${{ inputs.num_vis_to_cache }}' }
+        $params = @{
+          ActionName = 'mass-compile'
+          ArgsJson   = ($args | ConvertTo-Json -Compress)
+          LogLevel   = '${{ inputs.log_level }}'
+        }
+        if ('${{ inputs.dry_run }}' -eq 'true') { $params['DryRun'] = $true }
+        if ('${{ inputs.working_directory }}') { $params['WorkingDirectory'] = '${{ inputs.working_directory }}' }
+        & '${{ github.action_path }}/../actions/Invoke-OSAction.ps1' @params
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
