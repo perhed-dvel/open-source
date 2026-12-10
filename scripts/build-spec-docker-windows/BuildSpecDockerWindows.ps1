@@ -158,22 +158,24 @@ try {
     $containerProjectPath = "C:\workspace\$ProjectPath"
     $containerScriptPath = "C:\scripts\build-spec.ps1"
 
-    # Construct PowerShell command arguments
+    # Pass values unchanged. pwsh 7.3+ sends each splatted argument to
+    # docker.exe as its own argv element, and Docker re-quotes the container
+    # command line. Embedded quotes become part of the powershell -File parameter.
     $scriptArgs = @(
-        "-LabVIEWPath", "`"$labviewPath`""
-        "-ProjectPath", "`"$containerProjectPath`""
+        "-LabVIEWPath", $labviewPath
+        "-ProjectPath", $containerProjectPath
     )
 
     if (-not [string]::IsNullOrWhiteSpace($TargetName)) {
-        $scriptArgs += "-TargetName", "`"$TargetName`""
+        $scriptArgs += "-TargetName", $TargetName
     }
     
     if (-not [string]::IsNullOrWhiteSpace($BuildSpecName)) {
-        $scriptArgs += "-BuildSpecName", "`"$BuildSpecName`""
+        $scriptArgs += "-BuildSpecName", $BuildSpecName
     }
 
     if ($hasVersion) {
-        $scriptArgs += "-Version", "`"$versionString`""
+        $scriptArgs += "-Version", $versionString
     }
 
     Write-Information "Executing build script in Windows Docker container..." -InformationAction Continue

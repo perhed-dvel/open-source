@@ -34,9 +34,11 @@ function ConvertTo-QuotedContainerArgument {
         [Parameter(Mandatory)][string]$Name,
         [Parameter(Mandatory)][string]$Value
     )
-    # Docker on Windows rejoins the command line. Embedded quotes keep spaces
-    # inside one PowerShell -File argument, matching BuildSpecDockerWindows.ps1.
-    return @("-$Name", ('"' + $Value + '"'))
+    # Pass the value unchanged. pwsh 7.3+ sends each splatted argument to
+    # docker.exe as its own argv element (spaces stay in that element), and
+    # Docker re-quotes the container command line. Quote characters embedded
+    # in the value become part of the powershell -File parameter.
+    return @("-$Name", $Value)
 }
 
 function Add-ActionStepSummary {
