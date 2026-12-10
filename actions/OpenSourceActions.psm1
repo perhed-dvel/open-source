@@ -359,6 +359,7 @@ function Invoke-BuildVipDockerLinux {
 # Commit: Commit hash or identifier (optional).
 # DockerImage: Docker image name (default: "nationalinstruments/labview").
 # ImageTag: Docker image tag (defaults to "2026q1-windows").
+# SkipPullIfPresent: When true, skip docker pull if the image is already present.
 # DryRun: If set, prints the command instead of executing it.
 # gcliPath: Optional path prepended to PATH for locating the g CLI.
 function Invoke-BuildSpecDockerWindows {
@@ -376,27 +377,31 @@ function Invoke-BuildSpecDockerWindows {
         [Parameter()] [string] $Commit = "",
         [Parameter()] [string] $DockerImage = "nationalinstruments/labview",
         [Parameter()] [string] $ImageTag = "2026q1-windows",
+        [Parameter()] [switch] $SkipPullIfPresent,
         [switch] $DryRun,
         [string] $gcliPath
     )
     Write-Information "Invoking BuildSpecDockerWindows" -InformationAction Continue
-    
+
+    $arguments = @{
+        MinimumSupportedLVVersion = $MinimumSupportedLVVersion
+        SupportedBitness = $SupportedBitness
+        ProjectPath = $ProjectPath
+        TargetName = $TargetName
+        BuildSpecName = $BuildSpecName
+        Major = $Major
+        Minor = $Minor
+        Patch = $Patch
+        Build = $Build
+        Commit = $Commit
+        DockerImage = $DockerImage
+        ImageTag = $ImageTag
+    }
+    if ($SkipPullIfPresent) { $arguments['SkipPullIfPresent'] = $true }
+
     $result = Invoke-OpenSourceActionScript `
         -ScriptSegments @('build-spec-docker-windows', 'BuildSpecDockerWindows.ps1') `
-        -Arguments @{
-            MinimumSupportedLVVersion = $MinimumSupportedLVVersion
-            SupportedBitness = $SupportedBitness
-            ProjectPath = $ProjectPath
-            TargetName = $TargetName
-            BuildSpecName = $BuildSpecName
-            Major = $Major
-            Minor = $Minor
-            Patch = $Patch
-            Build = $Build
-            Commit = $Commit
-            DockerImage = $DockerImage
-            ImageTag = $ImageTag
-        } `
+        -Arguments $arguments `
         -DryRun:$DryRun `
         -gcliPath $gcliPath
     

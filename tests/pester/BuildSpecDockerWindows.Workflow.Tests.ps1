@@ -41,7 +41,7 @@ Describe 'BuildSpecDockerWindows.Workflow' {
     It 'executes dry-run with all parameters [REQ-040]' -Tag 'REQ-040' {
         $result = & "$repoRoot/actions/Invoke-OSAction.ps1" `
             -ActionName 'build-spec-docker-windows' `
-            -ArgsJson '{"MinimumSupportedLVVersion":"2026","SupportedBitness":"64","ProjectPath":"test.lvproj","TargetName":"My Computer","BuildSpecName":"TestBuild","Major":1,"Minor":0,"Patch":0,"Build":0,"Commit":"abc1234","DockerImage":"nationalinstruments/labview","ImageTag":"2026q1-windows"}' `
+            -ArgsJson '{"MinimumSupportedLVVersion":"2026","SupportedBitness":"64","ProjectPath":"test.lvproj","TargetName":"My Computer","BuildSpecName":"TestBuild","Major":1,"Minor":0,"Patch":0,"Build":0,"Commit":"abc1234","DockerImage":"nationalinstruments/labview","ImageTag":"2026q1-windows","SkipPullIfPresent":true}' `
             -DryRun
         
         $LASTEXITCODE | Should -Be 0

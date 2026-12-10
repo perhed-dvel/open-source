@@ -125,6 +125,7 @@ jobs:
           build_spec_name: My Application
           docker_image: my-registry/labview
           image_tag: 2026q3-windows
+          skip_pull_if_present: true
 ```
 
 Use a Packed Library spec name instead of `My Application` when the binary is an `.lvlibp`.

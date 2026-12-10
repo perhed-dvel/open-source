@@ -51,21 +51,12 @@ function Add-ActionStepSummary {
     }
 }
 
-function Invoke-WindowsContainerScript {
-    [CmdletBinding()]
+function Resolve-WindowsContainerImage {
     param(
         [Parameter(Mandatory)][string]$DockerImage,
         [Parameter(Mandatory)][string]$ImageTag,
-        [Parameter(Mandatory)][string]$InnerScriptDirectory,
-        [Parameter(Mandatory)][string]$InnerScriptName,
-        [Parameter(Mandatory)][string[]]$ArgumentList,
-        [string]$Workspace,
         [switch]$SkipPullIfPresent
     )
-
-    if (-not $Workspace) {
-        $Workspace = (Get-Location).Path
-    }
 
     $fullImage = "${DockerImage}:${ImageTag}"
     Write-Information "Docker Image: $fullImage" -InformationAction Continue
@@ -83,6 +74,26 @@ function Invoke-WindowsContainerScript {
             throw "Failed to pull Docker image (exit code: $LASTEXITCODE)"
         }
     }
+    return $fullImage
+}
+
+function Invoke-WindowsContainerScript {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$DockerImage,
+        [Parameter(Mandatory)][string]$ImageTag,
+        [Parameter(Mandatory)][string]$InnerScriptDirectory,
+        [Parameter(Mandatory)][string]$InnerScriptName,
+        [Parameter(Mandatory)][string[]]$ArgumentList,
+        [string]$Workspace,
+        [switch]$SkipPullIfPresent
+    )
+
+    if (-not $Workspace) {
+        $Workspace = (Get-Location).Path
+    }
+
+    $fullImage = Resolve-WindowsContainerImage -DockerImage $DockerImage -ImageTag $ImageTag -SkipPullIfPresent:$SkipPullIfPresent
 
     $tempDir = Join-Path $env:TEMP "labview-cli-$(New-Guid)"
     New-Item -Path $tempDir -ItemType Directory -Force | Out-Null

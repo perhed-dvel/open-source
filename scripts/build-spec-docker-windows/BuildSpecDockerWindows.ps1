@@ -42,6 +42,9 @@ PARAMETER TargetName
 .PARAMETER ImageTag
     Docker image tag (e.g., "2026q1-windows").
 
+.PARAMETER SkipPullIfPresent
+    When true, skip docker pull if the image is already present.
+
 .EXAMPLE
     .\BuildSpecDockerWindows.ps1 -MinimumSupportedLVVersion "2026" -SupportedBitness "64" -ProjectPath "lv_icon_editor.lvproj" -TargetName "My Computer" -BuildSpecName "Editor Packed Library" -Major 1 -Minor 0 -Patch 0 -Build 0 -Commit "abc1234"
 
@@ -85,12 +88,18 @@ param(
     [string]$DockerImage = "nationalinstruments/labview",
 
     [Parameter(Mandatory = $false)]
-    [string]$ImageTag = "2026q1-windows"
+    [string]$ImageTag = "2026q1-windows",
+
+    [Parameter(Mandatory = $false)]
+    [switch]$SkipPullIfPresent
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+. (Join-Path $PSScriptRoot '..' 'labview-cli-docker' 'WindowsContainer.ps1')
+
+$tempDir = $null
 try {
     Write-Verbose "Building build specification with Windows Docker container"
     $hasVersion = ($Major -ge 0) -and ($Minor -ge 0) -and ($Patch -ge 0) -and ($Build -ge 0)
@@ -106,16 +115,7 @@ try {
         Write-Information "Commit: $Commit" -InformationAction Continue
     }
 
-    $fullImage = "${DockerImage}:${ImageTag}"
-    Write-Information "Docker Image: $fullImage" -InformationAction Continue
-
-    # Pull Docker image
-    Write-Information "Pulling Docker image..." -InformationAction Continue
-    docker pull $fullImage *>&1 | ForEach-Object { Write-Information $_ -InformationAction Continue }
-    if ($LASTEXITCODE -ne 0) {
-        #throw "Failed to pull Docker image (exit code: $LASTEXITCODE)"
-        Write-Verbose "Failed to pull Docker image (exit code: $LASTEXITCODE)"
-    }
+    $fullImage = Resolve-WindowsContainerImage -DockerImage $DockerImage -ImageTag $ImageTag -SkipPullIfPresent:$SkipPullIfPresent
 
     # Get the path to the PowerShell build script
     $scriptDir = $PSScriptRoot

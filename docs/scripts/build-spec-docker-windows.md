@@ -18,6 +18,7 @@ Call **`BuildSpecDockerWindows.ps1`** to compile LabVIEW build specification usi
 | `commit` | No | `abcdef` | Commit identifier. |
 | `docker_image` | No | `nationalinstruments/labview` | Docker image name. |
 | `image_tag` | No | `2026q1-windows` | Docker image tag. |
+| `skip_pull_if_present` | No | `false` | If true, skip docker pull when the image is already present. |
 
 ## Quick-start
 
@@ -77,7 +78,7 @@ Leave `build_spec_name` empty to build all build specifications under the target
 
 - Docker must be installed and running on the host system
 - The host must support Windows containers (Windows Server or Windows 10/11 with Docker Desktop)
-- The specified Windows Docker image must contain LabVIEWCLI
+- The specified Windows Docker image must contain LabVIEWCLI. The action pulls that image and fails when the pull fails. Set `skip_pull_if_present` to use an image that is already on the runner.
 - The LabVIEW project file must exist at the specified path
 
 ## Platform Notes
