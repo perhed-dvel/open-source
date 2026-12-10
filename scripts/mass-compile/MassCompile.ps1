@@ -26,7 +26,10 @@ param(
     [string]$DockerImage = 'nationalinstruments/labview',
 
     [Parameter(Mandatory = $false)]
-    [string]$ImageTag = '2026q1-windows'
+    [string]$ImageTag = '2026q1-windows',
+
+    [Parameter(Mandatory = $false)]
+    [switch]$SkipPullIfPresent
 )
 
 Set-StrictMode -Version Latest
@@ -55,7 +58,8 @@ try {
         -ImageTag $ImageTag `
         -InnerScriptDirectory $PSScriptRoot `
         -InnerScriptName 'mass-compile-inner.ps1' `
-        -ArgumentList $argumentList
+        -ArgumentList $argumentList `
+        -SkipPullIfPresent:$SkipPullIfPresent
 
     Write-Information 'Mass compile succeeded' -InformationAction Continue
     exit 0

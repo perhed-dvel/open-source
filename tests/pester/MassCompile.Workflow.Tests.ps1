@@ -39,7 +39,7 @@ Describe 'MassCompile.Workflow' {
     It 'executes dry-run with all parameters [REQ-046]' -Tag 'REQ-046' {
         & "$repoRoot/actions/Invoke-OSAction.ps1" `
             -ActionName 'mass-compile' `
-            -ArgsJson '{"MinimumSupportedLVVersion":"2026","SupportedBitness":"64","DirectoryToCompile":"Source","MassCompileLogFile":"mass-compile.log","NumOfVIsToCache":20,"DockerImage":"nationalinstruments/labview","ImageTag":"2026q3-windows"}' `
+            -ArgsJson '{"MinimumSupportedLVVersion":"2026","SupportedBitness":"64","DirectoryToCompile":"Source","MassCompileLogFile":"mass-compile.log","NumOfVIsToCache":20,"DockerImage":"nationalinstruments/labview","ImageTag":"2026q3-windows","SkipPullIfPresent":true}' `
             -DryRun
         $LASTEXITCODE | Should -Be 0
     }

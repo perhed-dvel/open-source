@@ -23,6 +23,7 @@ Common parameters are described in [Common parameters](../common-parameters.md).
 - **ReportPath** (`string`): HTML report path, relative to the workspace. Default `vi-analyzer-report.htm`.
 - **DockerImage** (`string`): Docker image name. Default `nationalinstruments/labview`.
 - **ImageTag** (`string`): Docker image tag. Default `2026q1-windows`.
+- **SkipPullIfPresent** (`bool`): When true, skip docker pull if the image is already present. Default `false`.
 
 ### GitHub Action inputs
 
@@ -34,6 +35,7 @@ Common parameters are described in [Common parameters](../common-parameters.md).
 | `report_path` | HTML report path, relative to the workspace. | vi-analyzer-report.htm |
 | `docker_image` | Docker image name. | nationalinstruments/labview |
 | `image_tag` | Docker image tag. | 2026q1-windows |
+| `skip_pull_if_present` | If true, skip docker pull when the image is already present. | false |
 | `working_directory` | Working directory where the action will run. | |
 | `log_level` | Verbosity level (ERROR, WARN, INFO, DEBUG). | INFO |
 | `dry_run` | If true, simulate the action without side effects. | false |
@@ -62,6 +64,7 @@ pwsh -File actions/Invoke-OSAction.ps1 -ActionName run-vi-analyzer -ArgsJson '{
     config_path: .github/via.viancfg
     docker_image: my-registry/labview
     image_tag: 2026q3-windows
+    skip_pull_if_present: true
 ```
 
 ## Return Codes

@@ -38,7 +38,7 @@ Describe 'CreateComparisonReport.Workflow' {
     It 'executes dry-run with all parameters [REQ-048]' -Tag 'REQ-048' {
         & "$repoRoot/actions/Invoke-OSAction.ps1" `
             -ActionName 'create-comparison-report' `
-            -ArgsJson '{"MinimumSupportedLVVersion":"2026","SupportedBitness":"32","BaseRef":"origin/main","ReportDirectory":"reports","ReportType":"HTML","FailOnDifference":true,"DockerImage":"nationalinstruments/labview","ImageTag":"2026q3-windows"}' `
+            -ArgsJson '{"MinimumSupportedLVVersion":"2026","SupportedBitness":"32","BaseRef":"origin/main","ReportDirectory":"reports","ReportType":"HTML","FailOnDifference":true,"DockerImage":"nationalinstruments/labview","ImageTag":"2026q3-windows","SkipPullIfPresent":true}' `
             -DryRun
         $LASTEXITCODE | Should -Be 0
     }

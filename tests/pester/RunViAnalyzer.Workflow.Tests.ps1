@@ -39,7 +39,7 @@ Describe 'RunViAnalyzer.Workflow' {
     It 'executes dry-run with all parameters [REQ-047]' -Tag 'REQ-047' {
         & "$repoRoot/actions/Invoke-OSAction.ps1" `
             -ActionName 'run-vi-analyzer' `
-            -ArgsJson '{"MinimumSupportedLVVersion":"2026","SupportedBitness":"64","ConfigPath":".github/via.viancfg","ReportPath":"reports/via.htm","DockerImage":"nationalinstruments/labview","ImageTag":"2026q3-windows"}' `
+            -ArgsJson '{"MinimumSupportedLVVersion":"2026","SupportedBitness":"64","ConfigPath":".github/via.viancfg","ReportPath":"reports/via.htm","DockerImage":"nationalinstruments/labview","ImageTag":"2026q3-windows","SkipPullIfPresent":true}' `
             -DryRun
         $LASTEXITCODE | Should -Be 0
     }

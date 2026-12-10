@@ -662,7 +662,7 @@
     }
   },
   "Invoke-CreateComparisonReport": {
-    "description": "Compares changed VIs with LabVIEWCLI CreateComparisonReport inside a Windows container. MinimumSupportedLVVersion: LabVIEW version year for the comparison (for example 2026). SupportedBitness: Bitness of the LabVIEW environment (\"32\" or \"64\"). BaseRef: Git ref compared against HEAD for changed VIs. ReportDirectory: Directory, relative to the workspace, that receives one HTML report per VI. ReportType: CreateComparisonReport report type. FailOnDifference: When true, fail the action if a report contains differences. DockerImage: Docker image name. ImageTag: Docker image tag. DryRun: If set, prints the command instead of executing it.",
+    "description": "Compares changed VIs with LabVIEWCLI CreateComparisonReport inside a Windows container. MinimumSupportedLVVersion: LabVIEW version year for the comparison (for example 2026). SupportedBitness: Bitness of the LabVIEW environment (\"32\" or \"64\"). BaseRef: Git ref compared against HEAD for changed VIs. ReportDirectory: Directory, relative to the workspace, that receives one HTML report per VI. ReportType: CreateComparisonReport report type. FailOnDifference: When true, fail the action if a report contains differences. DockerImage: Docker image name. ImageTag: Docker image tag. SkipPullIfPresent: When true, skip docker pull if the image is already present. DryRun: If set, prints the command instead of executing it.",
     "parameters": {
       "BaseRef": {
         "type": "string",
@@ -708,6 +708,11 @@
         "required": false,
         "default": "HTMLSingleFile",
         "description": "CreateComparisonReport report type"
+      },
+      "SkipPullIfPresent": {
+        "type": "boolean",
+        "required": false,
+        "description": "When true, skip docker pull if the image is already present"
       },
       "SupportedBitness": {
         "type": "string",
@@ -803,7 +808,7 @@
     }
   },
   "Invoke-MassCompile": {
-    "description": "Mass compiles a directory with LabVIEWCLI inside a Windows LabVIEW container. MinimumSupportedLVVersion: LabVIEW version year for the compile (for example 2026). SupportedBitness: Bitness of the LabVIEW environment (\"32\" or \"64\"). DirectoryToCompile: Directory to mass compile, relative to the workspace. MassCompileLogFile: Optional log file path, relative to the workspace. NumOfVIsToCache: Optional number of VIs to cache. Values below 0 omit the argument. DockerImage: Docker image name. ImageTag: Docker image tag. DryRun: If set, prints the command instead of executing it.",
+    "description": "Mass compiles a directory with LabVIEWCLI inside a Windows LabVIEW container. MinimumSupportedLVVersion: LabVIEW version year for the compile (for example 2026). SupportedBitness: Bitness of the LabVIEW environment (\"32\" or \"64\"). DirectoryToCompile: Directory to mass compile, relative to the workspace. MassCompileLogFile: Optional log file path, relative to the workspace. NumOfVIsToCache: Optional number of VIs to cache. Values below 0 omit the argument. DockerImage: Docker image name. ImageTag: Docker image tag. SkipPullIfPresent: When true, skip docker pull if the image is already present. DryRun: If set, prints the command instead of executing it.",
     "parameters": {
       "DirectoryToCompile": {
         "type": "string",
@@ -843,6 +848,11 @@
         "required": false,
         "default": "-1",
         "description": "Optional number of VIs to cache"
+      },
+      "SkipPullIfPresent": {
+        "type": "boolean",
+        "required": false,
+        "description": "When true, skip docker pull if the image is already present"
       },
       "SupportedBitness": {
         "type": "string",
@@ -1215,7 +1225,7 @@
     }
   },
   "Invoke-RunViAnalyzer": {
-    "description": "Runs VI Analyzer with LabVIEWCLI inside a Windows LabVIEW container. MinimumSupportedLVVersion: LabVIEW version year for the analysis (for example 2026). SupportedBitness: Bitness of the LabVIEW environment (\"32\" or \"64\"). ConfigPath: Path to the VI Analyzer configuration file, relative to the workspace. ReportPath: HTML report path, relative to the workspace. DockerImage: Docker image name. ImageTag: Docker image tag. DryRun: If set, prints the command instead of executing it.",
+    "description": "Runs VI Analyzer with LabVIEWCLI inside a Windows LabVIEW container. MinimumSupportedLVVersion: LabVIEW version year for the analysis (for example 2026). SupportedBitness: Bitness of the LabVIEW environment (\"32\" or \"64\"). ConfigPath: Path to the VI Analyzer configuration file, relative to the workspace. ReportPath: HTML report path, relative to the workspace. DockerImage: Docker image name. ImageTag: Docker image tag. SkipPullIfPresent: When true, skip docker pull if the image is already present. DryRun: If set, prints the command instead of executing it.",
     "parameters": {
       "ConfigPath": {
         "type": "string",
@@ -1249,6 +1259,11 @@
         "required": false,
         "default": "vi-analyzer-report.htm",
         "description": "HTML report path, relative to the workspace"
+      },
+      "SkipPullIfPresent": {
+        "type": "boolean",
+        "required": false,
+        "description": "When true, skip docker pull if the image is already present"
       },
       "SupportedBitness": {
         "type": "string",

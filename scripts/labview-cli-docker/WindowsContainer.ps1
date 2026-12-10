@@ -57,7 +57,8 @@ function Invoke-WindowsContainerScript {
         [Parameter(Mandatory)][string]$InnerScriptDirectory,
         [Parameter(Mandatory)][string]$InnerScriptName,
         [Parameter(Mandatory)][string[]]$ArgumentList,
-        [string]$Workspace
+        [string]$Workspace,
+        [switch]$SkipPullIfPresent
     )
 
     if (-not $Workspace) {
@@ -66,10 +67,19 @@ function Invoke-WindowsContainerScript {
 
     $fullImage = "${DockerImage}:${ImageTag}"
     Write-Information "Docker Image: $fullImage" -InformationAction Continue
-    Write-Information "Pulling Docker image..." -InformationAction Continue
-    docker pull $fullImage *>&1 | ForEach-Object { Write-Information $_ -InformationAction Continue }
-    if ($LASTEXITCODE -ne 0) {
-        throw "Failed to pull Docker image (exit code: $LASTEXITCODE)"
+    $imagePresent = $false
+    if ($SkipPullIfPresent) {
+        docker image inspect $fullImage --format '{{.Id}}' *>$null
+        $imagePresent = ($LASTEXITCODE -eq 0)
+    }
+    if ($imagePresent) {
+        Write-Information "Image $fullImage is already present. Skipping pull." -InformationAction Continue
+    } else {
+        Write-Information "Pulling Docker image..." -InformationAction Continue
+        docker pull $fullImage *>&1 | ForEach-Object { Write-Information $_ -InformationAction Continue }
+        if ($LASTEXITCODE -ne 0) {
+            throw "Failed to pull Docker image (exit code: $LASTEXITCODE)"
+        }
     }
 
     $tempDir = Join-Path $env:TEMP "labview-cli-$(New-Guid)"

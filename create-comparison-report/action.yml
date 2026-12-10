@@ -30,6 +30,10 @@ inputs:
     description: 'Docker image tag.'
     required: false
     default: '2026q1-windows'
+  skip_pull_if_present:
+    description: 'If true, skip docker pull when the image is already present.'
+    required: false
+    default: false
   working_directory:
     description: 'Working directory where the action will run.'
     required: false
@@ -59,6 +63,7 @@ runs:
           DockerImage               = '${{ inputs.docker_image }}'
           ImageTag                  = '${{ inputs.image_tag }}'
         }
+        if ('${{ inputs.skip_pull_if_present }}' -eq 'true') { $args['SkipPullIfPresent'] = $true }
         $params = @{
           ActionName = 'create-comparison-report'
           ArgsJson   = ($args | ConvertTo-Json -Compress)

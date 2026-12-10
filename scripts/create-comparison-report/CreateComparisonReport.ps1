@@ -29,7 +29,10 @@ param(
     [string]$DockerImage = 'nationalinstruments/labview',
 
     [Parameter(Mandatory = $false)]
-    [string]$ImageTag = '2026q1-windows'
+    [string]$ImageTag = '2026q1-windows',
+
+    [Parameter(Mandatory = $false)]
+    [switch]$SkipPullIfPresent
 )
 
 Set-StrictMode -Version Latest
@@ -113,7 +116,8 @@ try {
             -ImageTag $ImageTag `
             -InnerScriptDirectory $PSScriptRoot `
             -InnerScriptName 'compare-vis.ps1' `
-            -ArgumentList $argumentList
+            -ArgumentList $argumentList `
+            -SkipPullIfPresent:$SkipPullIfPresent
 
         $resultItems = @(Get-Content -Raw -Path $resultsPath | ConvertFrom-Json)
         foreach ($result in $resultItems) {

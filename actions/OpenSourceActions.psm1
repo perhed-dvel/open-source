@@ -1055,6 +1055,7 @@ function Invoke-GenerateSbom {
 # NumOfVIsToCache: Optional number of VIs to cache. Values below 0 omit the argument.
 # DockerImage: Docker image name.
 # ImageTag: Docker image tag.
+# SkipPullIfPresent: When true, skip docker pull if the image is already present.
 # DryRun: If set, prints the command instead of executing it.
 function Invoke-MassCompile {
     [CmdletBinding()]
@@ -1066,6 +1067,7 @@ function Invoke-MassCompile {
         [Parameter()] [int] $NumOfVIsToCache = -1,
         [Parameter()] [string] $DockerImage = 'nationalinstruments/labview',
         [Parameter()] [string] $ImageTag = '2026q1-windows',
+        [Parameter()] [switch] $SkipPullIfPresent,
         [switch] $DryRun
     )
     Write-Information "Invoking MassCompile" -InformationAction Continue
@@ -1078,6 +1080,7 @@ function Invoke-MassCompile {
         DockerImage               = $DockerImage
         ImageTag                  = $ImageTag
     }
+    if ($SkipPullIfPresent) { $arguments['SkipPullIfPresent'] = $true }
     return Invoke-OpenSourceActionScript -ScriptSegments @('mass-compile', 'MassCompile.ps1') -Arguments $arguments -DryRun:$DryRun
 }
 
@@ -1088,6 +1091,7 @@ function Invoke-MassCompile {
 # ReportPath: HTML report path, relative to the workspace.
 # DockerImage: Docker image name.
 # ImageTag: Docker image tag.
+# SkipPullIfPresent: When true, skip docker pull if the image is already present.
 # DryRun: If set, prints the command instead of executing it.
 function Invoke-RunViAnalyzer {
     [CmdletBinding()]
@@ -1098,6 +1102,7 @@ function Invoke-RunViAnalyzer {
         [Parameter()] [string] $ReportPath = 'vi-analyzer-report.htm',
         [Parameter()] [string] $DockerImage = 'nationalinstruments/labview',
         [Parameter()] [string] $ImageTag = '2026q1-windows',
+        [Parameter()] [switch] $SkipPullIfPresent,
         [switch] $DryRun
     )
     Write-Information "Invoking RunViAnalyzer" -InformationAction Continue
@@ -1109,6 +1114,7 @@ function Invoke-RunViAnalyzer {
         DockerImage               = $DockerImage
         ImageTag                  = $ImageTag
     }
+    if ($SkipPullIfPresent) { $arguments['SkipPullIfPresent'] = $true }
     return Invoke-OpenSourceActionScript -ScriptSegments @('run-vi-analyzer', 'RunViAnalyzer.ps1') -Arguments $arguments -DryRun:$DryRun
 }
 
@@ -1121,6 +1127,7 @@ function Invoke-RunViAnalyzer {
 # FailOnDifference: When true, fail the action if a report contains differences.
 # DockerImage: Docker image name.
 # ImageTag: Docker image tag.
+# SkipPullIfPresent: When true, skip docker pull if the image is already present.
 # DryRun: If set, prints the command instead of executing it.
 function Invoke-CreateComparisonReport {
     [CmdletBinding()]
@@ -1133,6 +1140,7 @@ function Invoke-CreateComparisonReport {
         [Parameter()] [bool] $FailOnDifference = $false,
         [Parameter()] [string] $DockerImage = 'nationalinstruments/labview',
         [Parameter()] [string] $ImageTag = '2026q1-windows',
+        [Parameter()] [switch] $SkipPullIfPresent,
         [switch] $DryRun
     )
     Write-Information "Invoking CreateComparisonReport" -InformationAction Continue
@@ -1146,5 +1154,6 @@ function Invoke-CreateComparisonReport {
         DockerImage               = $DockerImage
         ImageTag                  = $ImageTag
     }
+    if ($SkipPullIfPresent) { $arguments['SkipPullIfPresent'] = $true }
     return Invoke-OpenSourceActionScript -ScriptSegments @('create-comparison-report', 'CreateComparisonReport.ps1') -Arguments $arguments -DryRun:$DryRun
 }

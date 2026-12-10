@@ -26,6 +26,10 @@ inputs:
     description: 'Docker image tag.'
     required: false
     default: '2026q1-windows'
+  skip_pull_if_present:
+    description: 'If true, skip docker pull when the image is already present.'
+    required: false
+    default: false
   working_directory:
     description: 'Working directory where the action will run.'
     required: false
@@ -54,6 +58,7 @@ runs:
           ImageTag                  = '${{ inputs.image_tag }}'
         }
         if ('${{ inputs.num_vis_to_cache }}') { $args['NumOfVIsToCache'] = [int]'${{ inputs.num_vis_to_cache }}' }
+        if ('${{ inputs.skip_pull_if_present }}' -eq 'true') { $args['SkipPullIfPresent'] = $true }
         $params = @{
           ActionName = 'mass-compile'
           ArgsJson   = ($args | ConvertTo-Json -Compress)
