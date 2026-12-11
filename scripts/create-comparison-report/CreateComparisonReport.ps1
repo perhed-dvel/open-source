@@ -41,25 +41,18 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '..' 'labview-cli-docker' 'WindowsContainer.ps1')
 . (Join-Path $PSScriptRoot 'ComparisonReport.ps1')
 
-function Export-GitBlob {
-    param(
-        [Parameter(Mandatory)][string]$BaseRef,
-        [Parameter(Mandatory)][string]$GitPath,
-        [Parameter(Mandatory)][string]$Destination
-    )
-    $gitPath = $GitPath -replace '\\', '/'
-    $parent = Split-Path -Parent $Destination
-    if ($parent -and -not (Test-Path $parent)) {
-        New-Item -Path $parent -ItemType Directory -Force | Out-Null
-    }
-    $showArg = "${BaseRef}:${gitPath}"
-    cmd.exe /d /c "git show `"$showArg`" > `"$Destination`""
+function Remove-BaseRefWorktree {
+    param([Parameter(Mandatory)][string]$Destination)
+    if (-not (Test-Path -LiteralPath $Destination)) { return }
+    & git worktree remove --force -- $Destination
     if ($LASTEXITCODE -ne 0) {
-        throw "git show failed for $showArg (exit code: $LASTEXITCODE)"
+        Remove-Item -LiteralPath $Destination -Recurse -Force -ErrorAction SilentlyContinue
+        & git worktree prune
     }
 }
 
 $scratch = Join-Path (Get-Location) '.vi-compare'
+$baseRoot = Join-Path $scratch 'base'
 $failed = $false
 
 try {
@@ -73,18 +66,24 @@ try {
     $summaryRows = @()
 
     if (@($groups.Modified).Count -gt 0) {
+        # Check out the whole base revision so vi1 keeps the same relative
+        # subVI paths. A single exported blob cannot resolve its callees.
         New-Item -Path $scratch -ItemType Directory -Force | Out-Null
-        $baseRoot = Join-Path $scratch 'base'
-        New-Item -Path $baseRoot -ItemType Directory -Force | Out-Null
+        Remove-BaseRefWorktree -Destination $baseRoot
+        & git worktree add --detach -- $baseRoot $BaseRef
+        if ($LASTEXITCODE -ne 0) {
+            throw "git worktree add failed for ${BaseRef} (exit code: $LASTEXITCODE)"
+        }
         $reportRoot = Join-Path (Get-Location) $ReportDirectory
         New-Item -Path $reportRoot -ItemType Directory -Force | Out-Null
 
         $manifest = @()
         foreach ($file in @($groups.Modified)) {
-            $baseFile = Join-Path $baseRoot ($file.BasePath -replace '/', '\')
-            $baseParent = Split-Path -Parent $baseFile
-            if ($baseParent) { New-Item -Path $baseParent -ItemType Directory -Force | Out-Null }
-            Export-GitBlob -BaseRef $BaseRef -GitPath $file.BasePath -Destination $baseFile
+            $baseRelative = ($file.BasePath -replace '/', '\').TrimStart('\')
+            $baseFile = Join-Path $baseRoot $baseRelative
+            if (-not (Test-Path -LiteralPath $baseFile)) {
+                throw "Base VI was not in ${BaseRef}: $($file.BasePath)"
+            }
 
             $reportName = Get-ComparisonReportFileName -RelativePath $file.Path
             $hostReport = Join-Path $ReportDirectory $reportName
@@ -164,7 +163,8 @@ catch {
     exit 1
 }
 finally {
-    if (Test-Path $scratch) {
-        Remove-Item -Path $scratch -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-BaseRefWorktree -Destination $baseRoot
+    if (Test-Path -LiteralPath $scratch) {
+        Remove-Item -LiteralPath $scratch -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
