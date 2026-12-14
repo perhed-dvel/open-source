@@ -348,7 +348,7 @@ function Invoke-BuildVipDockerLinux {
 }
 
 # Builds every specification in each listed LabVIEW project inside a Windows Docker container.
-# Projects: LabVIEW project paths relative to the workspace, separated by newlines or commas.
+# ProjectPaths: LabVIEW project paths relative to the workspace, separated by newlines or commas.
 # MinimumSupportedLVVersion: LabVIEW version year for the build (for example 2026).
 # SupportedBitness: Bitness of the LabVIEW environment ("32" or "64").
 # TargetName: Target that contains the build specifications.
@@ -365,7 +365,7 @@ function Invoke-BuildVipDockerLinux {
 function Invoke-BuildSpecAllDockerWindows {
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory)] [string] $Projects,
+        [Parameter(Mandatory)] [string] $ProjectPaths,
         [Parameter(Mandatory)] [string] $MinimumSupportedLVVersion,
         [Parameter(Mandatory)] [string] $SupportedBitness,
         [Parameter()] [string] $TargetName = '',
@@ -382,7 +382,7 @@ function Invoke-BuildSpecAllDockerWindows {
     )
     Write-Information "Invoking BuildSpecAllDockerWindows" -InformationAction Continue
     $arguments = @{
-        Projects                  = $Projects
+        ProjectPaths              = $ProjectPaths
         MinimumSupportedLVVersion = $MinimumSupportedLVVersion
         SupportedBitness          = $SupportedBitness
         TargetName                = $TargetName

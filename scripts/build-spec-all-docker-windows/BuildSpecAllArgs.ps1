@@ -1,10 +1,10 @@
 function Get-BuildSpecProjectList {
     param(
-        [Parameter(Mandatory)][string]$Projects
+        [Parameter(Mandatory)][string]$ProjectPaths
     )
 
     $items = @(
-        $Projects -split "[,`r`n]+" |
+        $ProjectPaths -split "[,`r`n]+" |
             ForEach-Object { $_.Trim() } |
             Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
     )

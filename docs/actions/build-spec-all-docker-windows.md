@@ -14,7 +14,7 @@ Common parameters are described in [Common parameters](../common-parameters.md).
 
 ### Required
 
-- **Projects** (`string`): LabVIEW project paths, relative to the workspace, separated by newlines or commas.
+- **ProjectPaths** (`string`): LabVIEW project paths, relative to the workspace, separated by newlines or commas.
 - **MinimumSupportedLVVersion** (`string`): LabVIEW version year for the build.
 - **SupportedBitness** (`string`): "32" or "64".
 
@@ -34,7 +34,7 @@ Common parameters are described in [Common parameters](../common-parameters.md).
 
 | Input | Description | Default |
 | --- | --- | --- |
-| `projects` | LabVIEW project paths, relative to the workspace, separated by newlines or commas. | |
+| `project_paths` | LabVIEW project paths, relative to the workspace, separated by newlines or commas. | |
 | `minimum_supported_lv_version` | LabVIEW version year for the build (e.g., "2021", "2026"). | |
 | `supported_bitness` | Bitness of the LabVIEW environment ("32" or "64"). | |
 | `target_name` | Target that contains the build specifications. Defaults to "My Computer" in helper VI. | |
@@ -57,7 +57,7 @@ Common parameters are described in [Common parameters](../common-parameters.md).
 ```yaml
 - uses: perhed-dvel/open-source/build-spec-all-docker-windows@v1
   with:
-    projects: |
+    project_paths: |
       Source/ModuleA/ModuleA.lvproj
       Source/ModuleB/ModuleB.lvproj
     minimum_supported_lv_version: "2026"

@@ -9,7 +9,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
-    [string]$Projects,
+    [string]$ProjectPaths,
 
     [Parameter(Mandatory = $true)]
     [string]$MinimumSupportedLVVersion,
@@ -51,7 +51,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'BuildSpecAllArgs.ps1')
 
 try {
-    $projectList = @(Get-BuildSpecProjectList -Projects $Projects)
+    $projectList = @(Get-BuildSpecProjectList -ProjectPaths $ProjectPaths)
     $buildScript = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..' 'build-spec-docker-windows' 'BuildSpecDockerWindows.ps1'))
     if (-not (Test-Path $buildScript)) {
         throw "Build script not found: $buildScript"

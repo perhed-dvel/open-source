@@ -195,7 +195,7 @@
     }
   },
   "Invoke-BuildSpecAllDockerWindows": {
-    "description": "Builds every specification in each listed LabVIEW project inside a Windows Docker container. Projects: LabVIEW project paths relative to the workspace, separated by newlines or commas. MinimumSupportedLVVersion: LabVIEW version year for the build (for example 2026). SupportedBitness: Bitness of the LabVIEW environment (\"32\" or \"64\"). TargetName: Target that contains the build specifications. Major: Major version component applied to every specification. Minor: Minor version component applied to every specification. Patch: Patch version component applied to every specification. Build: Build number component applied to every specification. Commit: Commit hash or identifier recorded in every build. DockerImage: Docker image name. ImageTag: Docker image tag. SkipPullIfPresent: When true, skip docker pull if the image is already present. DryRun: If set, prints the command instead of executing it. gcliPath: Optional path prepended to PATH for locating the g CLI.",
+    "description": "Builds every specification in each listed LabVIEW project inside a Windows Docker container. ProjectPaths: LabVIEW project paths relative to the workspace, separated by newlines or commas. MinimumSupportedLVVersion: LabVIEW version year for the build (for example 2026). SupportedBitness: Bitness of the LabVIEW environment (\"32\" or \"64\"). TargetName: Target that contains the build specifications. Major: Major version component applied to every specification. Minor: Minor version component applied to every specification. Patch: Patch version component applied to every specification. Build: Build number component applied to every specification. Commit: Commit hash or identifier recorded in every build. DockerImage: Docker image name. ImageTag: Docker image tag. SkipPullIfPresent: When true, skip docker pull if the image is already present. DryRun: If set, prints the command instead of executing it. gcliPath: Optional path prepended to PATH for locating the g CLI.",
     "parameters": {
       "Build": {
         "type": "number",
@@ -254,7 +254,7 @@
         "default": "-1",
         "description": "Patch version component applied to every specification"
       },
-      "Projects": {
+      "ProjectPaths": {
         "type": "string",
         "required": true,
         "description": "LabVIEW project paths relative to the workspace, separated by newlines or commas"

@@ -26,7 +26,7 @@ Describe 'BuildSpecAllDockerWindows.Workflow' {
     It 'executes dry-run with only required parameters [REQ-049]' -Tag 'REQ-049' {
         & "$repoRoot/actions/Invoke-OSAction.ps1" `
             -ActionName 'build-spec-all-docker-windows' `
-            -ArgsJson '{"Projects":"Source/A.lvproj","MinimumSupportedLVVersion":"2026","SupportedBitness":"64"}' `
+            -ArgsJson '{"ProjectPaths":"Source/A.lvproj","MinimumSupportedLVVersion":"2026","SupportedBitness":"64"}' `
             -DryRun
         $LASTEXITCODE | Should -Be 0
     }
@@ -34,13 +34,13 @@ Describe 'BuildSpecAllDockerWindows.Workflow' {
     It 'executes dry-run with all parameters [REQ-049]' -Tag 'REQ-049' {
         & "$repoRoot/actions/Invoke-OSAction.ps1" `
             -ActionName 'build-spec-all-docker-windows' `
-            -ArgsJson '{"Projects":"Source/A.lvproj, Source/B.lvproj","MinimumSupportedLVVersion":"2026","SupportedBitness":"64","TargetName":"My Computer","Major":1,"Minor":2,"Patch":0,"Build":15,"Commit":"abc1234","DockerImage":"nationalinstruments/labview","ImageTag":"2026q3-windows","SkipPullIfPresent":true}' `
+            -ArgsJson '{"ProjectPaths":"Source/A.lvproj, Source/B.lvproj","MinimumSupportedLVVersion":"2026","SupportedBitness":"64","TargetName":"My Computer","Major":1,"Minor":2,"Patch":0,"Build":15,"Commit":"abc1234","DockerImage":"nationalinstruments/labview","ImageTag":"2026q3-windows","SkipPullIfPresent":true}' `
             -DryRun
         $LASTEXITCODE | Should -Be 0
     }
 
     It 'splits project paths on newlines and commas [REQ-049]' -Tag 'REQ-049' {
-        $projects = Get-BuildSpecProjectList -Projects "Source/A.lvproj`n`nSource/B.lvproj, Source/C.lvproj"
+        $projects = Get-BuildSpecProjectList -ProjectPaths "Source/A.lvproj`n`nSource/B.lvproj, Source/C.lvproj"
         $projects -join '|' | Should -Be 'Source/A.lvproj|Source/B.lvproj|Source/C.lvproj'
     }
 
