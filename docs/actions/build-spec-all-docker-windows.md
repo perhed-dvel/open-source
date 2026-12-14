@@ -1,0 +1,80 @@
+# build-spec-all-docker-windows
+
+## Purpose
+
+Build every specification in each listed LabVIEW project by calling [build-spec-docker-windows](../../build-spec-docker-windows/action.yml) once per project. The build specification name is omitted, so `ExecuteBuildSpec` builds every specification in the target.
+
+When `major`, `minor`, `patch`, and `build` are all set, that same version is applied to every specification in every project. When any of those four inputs is omitted, each specification keeps the version stored in its project.
+
+Projects run one after another. The first failed project stops the action. Later projects skip the Docker pull because the image is already present after the first build.
+
+## Parameters
+
+Common parameters are described in [Common parameters](../common-parameters.md).
+
+### Required
+
+- **Projects** (`string`): LabVIEW project paths, relative to the workspace, separated by newlines or commas.
+- **MinimumSupportedLVVersion** (`string`): LabVIEW version year for the build.
+- **SupportedBitness** (`string`): "32" or "64".
+
+### Optional
+
+- **TargetName** (`string`): Target that contains the build specifications. Default `""` uses My Computer.
+- **Major** (`int`): Major version component applied to every specification. Omit to skip version setting.
+- **Minor** (`int`): Minor version component applied to every specification. Omit to skip version setting.
+- **Patch** (`int`): Patch version component applied to every specification. Omit to skip version setting.
+- **Build** (`int`): Build number component applied to every specification. Omit to skip version setting.
+- **Commit** (`string`): Commit hash or identifier recorded in every build.
+- **DockerImage** (`string`): Docker image name. Default `nationalinstruments/labview`.
+- **ImageTag** (`string`): Docker image tag. Default `2026q1-windows`.
+- **SkipPullIfPresent** (`bool`): When true, skip docker pull if the image is already present. Default `false`.
+
+### GitHub Action inputs
+
+| Input | Description | Default |
+| --- | --- | --- |
+| `projects` | LabVIEW project paths, relative to the workspace, separated by newlines or commas. | |
+| `minimum_supported_lv_version` | LabVIEW version year for the build (e.g., "2021", "2026"). | |
+| `supported_bitness` | Bitness of the LabVIEW environment ("32" or "64"). | |
+| `target_name` | Target that contains the build specifications. Defaults to "My Computer" in helper VI. | |
+| `major` | Major version component applied to every specification. Omit to skip version setting. | |
+| `minor` | Minor version component applied to every specification. Omit to skip version setting. | |
+| `patch` | Patch version component applied to every specification. Omit to skip version setting. | |
+| `build` | Build number component applied to every specification. Omit to skip version setting. | |
+| `commit` | Commit hash or identifier recorded in every build. | |
+| `docker_image` | Docker image name. | nationalinstruments/labview |
+| `image_tag` | Docker image tag. | 2026q1-windows |
+| `skip_pull_if_present` | If true, skip docker pull when the image is already present. | false |
+| `working_directory` | Working directory where the action will run. | |
+| `log_level` | Verbosity level (ERROR, WARN, INFO, DEBUG). | INFO |
+| `dry_run` | If true, simulate the action without side effects. | false |
+
+## Examples
+
+### GitHub Action
+
+```yaml
+- uses: perhed-dvel/open-source/build-spec-all-docker-windows@v1
+  with:
+    projects: |
+      Source/ModuleA/ModuleA.lvproj
+      Source/ModuleB/ModuleB.lvproj
+    minimum_supported_lv_version: "2026"
+    supported_bitness: "64"
+    major: 1
+    minor: 2
+    patch: 0
+    build: 15
+    commit: ${{ github.sha }}
+    docker_image: my-registry/labview
+    image_tag: 2026q3-windows
+    skip_pull_if_present: true
+```
+
+`1.2.0.15` is written into every specification in both projects.
+
+## Return Codes
+
+- `0` - every project built
+- non-zero - the project list was empty, the image pull failed, or a project build failed

@@ -28,6 +28,7 @@ Open Source LabVIEW Actions unifies LabVIEW [CI/CD](glossary.md#ci-cd) scripts b
 | [build-lvlibp-docker-windows](actions/build-lvlibp-docker-windows.md) | Build LVLIBP with Windows Docker. |
 | [build-lvlibp-github-hosted-windows](actions/build-lvlibp-github-hosted-windows.md) | Build LVLIBP with Windows runner. |
 | [build-vi-package](actions/build-vi-package.md) | Update VIPB display information and build a VI package using g-cli. |
+| [build-spec-all-docker-windows](actions/build-spec-all-docker-windows.md) | Build every specification in each listed LabVIEW project inside a Windows Docker container. When a version is set, every specification receives that same version. |
 | [build-vip-docker-linux](actions/build-vip-docker-linux.md) | Build a VI package with the VIPM CLI inside the NI LabVIEW Linux Docker container. |
 | [close-labview](actions/close-labview.md) | Gracefully close a running LabVIEW instance via g-cli. |
 | [create-comparison-report](actions/create-comparison-report.md) | Compare changed VIs with LabVIEWCLI CreateComparisonReport inside a Windows LabVIEW container. |

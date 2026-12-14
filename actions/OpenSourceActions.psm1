@@ -346,6 +346,62 @@ function Invoke-BuildVipDockerLinux {
 
     return $result
 }
+
+# Builds every specification in each listed LabVIEW project inside a Windows Docker container.
+# Projects: LabVIEW project paths relative to the workspace, separated by newlines or commas.
+# MinimumSupportedLVVersion: LabVIEW version year for the build (for example 2026).
+# SupportedBitness: Bitness of the LabVIEW environment ("32" or "64").
+# TargetName: Target that contains the build specifications.
+# Major: Major version component applied to every specification.
+# Minor: Minor version component applied to every specification.
+# Patch: Patch version component applied to every specification.
+# Build: Build number component applied to every specification.
+# Commit: Commit hash or identifier recorded in every build.
+# DockerImage: Docker image name.
+# ImageTag: Docker image tag.
+# SkipPullIfPresent: When true, skip docker pull if the image is already present.
+# DryRun: If set, prints the command instead of executing it.
+# gcliPath: Optional path prepended to PATH for locating the g CLI.
+function Invoke-BuildSpecAllDockerWindows {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] [string] $Projects,
+        [Parameter(Mandatory)] [string] $MinimumSupportedLVVersion,
+        [Parameter(Mandatory)] [string] $SupportedBitness,
+        [Parameter()] [string] $TargetName = '',
+        [Parameter()] [int] $Major = -1,
+        [Parameter()] [int] $Minor = -1,
+        [Parameter()] [int] $Patch = -1,
+        [Parameter()] [int] $Build = -1,
+        [Parameter()] [string] $Commit = '',
+        [Parameter()] [string] $DockerImage = 'nationalinstruments/labview',
+        [Parameter()] [string] $ImageTag = '2026q1-windows',
+        [Parameter()] [switch] $SkipPullIfPresent,
+        [switch] $DryRun,
+        [string] $gcliPath
+    )
+    Write-Information "Invoking BuildSpecAllDockerWindows" -InformationAction Continue
+    $arguments = @{
+        Projects                  = $Projects
+        MinimumSupportedLVVersion = $MinimumSupportedLVVersion
+        SupportedBitness          = $SupportedBitness
+        TargetName                = $TargetName
+        Major                     = $Major
+        Minor                     = $Minor
+        Patch                     = $Patch
+        Build                     = $Build
+        Commit                    = $Commit
+        DockerImage               = $DockerImage
+        ImageTag                  = $ImageTag
+    }
+    if ($SkipPullIfPresent) { $arguments['SkipPullIfPresent'] = $true }
+    return Invoke-OpenSourceActionScript `
+        -ScriptSegments @('build-spec-all-docker-windows', 'BuildSpecAllDockerWindows.ps1') `
+        -Arguments $arguments `
+        -DryRun:$DryRun `
+        -gcliPath $gcliPath
+}
+
 # Builds LabVIEW build specification using Windows Docker container.
 # MinimumSupportedLVVersion: LabVIEW version for the build (e.g., "2021", "2026").
 # SupportedBitness: Bitness of the LabVIEW environment ("32" or "64").
