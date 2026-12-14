@@ -2,7 +2,7 @@ name: 'Build Spec All Docker Windows'
 description: 'Build every specification in each listed LabVIEW project inside a Windows Docker container'
 inputs:
   project_paths:
-    description: 'LabVIEW project paths, relative to the workspace, separated by newlines or commas.'
+    description: 'One Windows path per line, relative to the workspace.'
     required: true
   minimum_supported_lv_version:
     description: 'LabVIEW version year for the build (e.g., "2021", "2026").'

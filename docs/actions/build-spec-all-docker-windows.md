@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Build every specification in each listed LabVIEW project by calling [build-spec-docker-windows](../../build-spec-docker-windows/action.yml) once per project. The build specification name is omitted, so `ExecuteBuildSpec` builds every specification in the target.
+Build every specification in each listed LabVIEW project by calling [build-spec-docker-windows](../../build-spec-docker-windows/action.yml) once per project. Each line of `project_paths` is one Windows path and is passed unchanged as `project_path`. `Source\ModuleA\ModuleA.lvproj` is mounted in the container as `C:\workspace\Source\ModuleA\ModuleA.lvproj`. The build specification name is omitted, so `ExecuteBuildSpec` builds every specification in the target.
 
 When `major`, `minor`, `patch`, and `build` are all set, that same version is applied to every specification in every project. When any of those four inputs is omitted, each specification keeps the version stored in its project.
 
@@ -14,7 +14,7 @@ Common parameters are described in [Common parameters](../common-parameters.md).
 
 ### Required
 
-- **ProjectPaths** (`string`): LabVIEW project paths, relative to the workspace, separated by newlines or commas.
+- **ProjectPaths** (`string`): One Windows path per line, relative to the workspace. For example `Source\ModuleA\ModuleA.lvproj`.
 - **MinimumSupportedLVVersion** (`string`): LabVIEW version year for the build.
 - **SupportedBitness** (`string`): "32" or "64".
 
@@ -34,7 +34,7 @@ Common parameters are described in [Common parameters](../common-parameters.md).
 
 | Input | Description | Default |
 | --- | --- | --- |
-| `project_paths` | LabVIEW project paths, relative to the workspace, separated by newlines or commas. | |
+| `project_paths` | One Windows path per line, relative to the workspace. | |
 | `minimum_supported_lv_version` | LabVIEW version year for the build (e.g., "2021", "2026"). | |
 | `supported_bitness` | Bitness of the LabVIEW environment ("32" or "64"). | |
 | `target_name` | Target that contains the build specifications. Defaults to "My Computer" in helper VI. | |
@@ -58,8 +58,8 @@ Common parameters are described in [Common parameters](../common-parameters.md).
 - uses: perhed-dvel/open-source/build-spec-all-docker-windows@v1
   with:
     project_paths: |
-      Source/ModuleA/ModuleA.lvproj
-      Source/ModuleB/ModuleB.lvproj
+      Source\ModuleA\ModuleA.lvproj
+      Source\ModuleB\ModuleB.lvproj
     minimum_supported_lv_version: "2026"
     supported_bitness: "64"
     major: 1

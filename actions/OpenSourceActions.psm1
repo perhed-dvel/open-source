@@ -348,7 +348,7 @@ function Invoke-BuildVipDockerLinux {
 }
 
 # Builds every specification in each listed LabVIEW project inside a Windows Docker container.
-# ProjectPaths: LabVIEW project paths relative to the workspace, separated by newlines or commas.
+# ProjectPaths: One Windows path per line, relative to the workspace.
 # MinimumSupportedLVVersion: LabVIEW version year for the build (for example 2026).
 # SupportedBitness: Bitness of the LabVIEW environment ("32" or "64").
 # TargetName: Target that contains the build specifications.

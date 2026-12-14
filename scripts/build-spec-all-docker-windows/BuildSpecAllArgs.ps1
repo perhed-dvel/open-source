@@ -3,8 +3,9 @@ function Get-BuildSpecProjectList {
         [Parameter(Mandatory)][string]$ProjectPaths
     )
 
+    # Each line is one project_path, the same Windows path string build-spec-docker-windows receives.
     $items = @(
-        $ProjectPaths -split "[,`r`n]+" |
+        $ProjectPaths -split '\r?\n' |
             ForEach-Object { $_.Trim() } |
             Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
     )
