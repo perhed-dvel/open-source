@@ -70,11 +70,14 @@ runs:
           DockerImage               = '${{ inputs.docker_image }}'
           ImageTag                  = '${{ inputs.image_tag }}'
         }
+
+        # Only add version parameters if they are provided
         if ('${{ inputs.major }}') { $args['Major'] = [int]'${{ inputs.major }}' }
         if ('${{ inputs.minor }}') { $args['Minor'] = [int]'${{ inputs.minor }}' }
         if ('${{ inputs.patch }}') { $args['Patch'] = [int]'${{ inputs.patch }}' }
         if ('${{ inputs.build }}') { $args['Build'] = [int]'${{ inputs.build }}' }
         if ('${{ inputs.skip_pull_if_present }}' -eq 'true') { $args['SkipPullIfPresent'] = $true }
+
         $params = @{
           ActionName = 'build-spec-all-docker-windows'
           ArgsJson   = ($args | ConvertTo-Json -Compress)
@@ -82,5 +85,6 @@ runs:
         }
         if ('${{ inputs.dry_run }}' -eq 'true') { $params['DryRun'] = $true }
         if ('${{ inputs.working_directory }}') { $params['WorkingDirectory'] = '${{ inputs.working_directory }}' }
+
         & '${{ github.action_path }}/../actions/Invoke-OSAction.ps1' @params
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -51,7 +51,9 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'BuildSpecAllArgs.ps1')
 
 try {
-    $projectList = @(Get-BuildSpecProjectList -ProjectPaths $ProjectPaths)
+    # Get-BuildSpecProjectList already returns the path array as one object.
+    # Wrapping it in @() nests that array, so every path is passed as a single ProjectPath.
+    $projectList = Get-BuildSpecProjectList -ProjectPaths $ProjectPaths
     $buildScript = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..' 'build-spec-docker-windows' 'BuildSpecDockerWindows.ps1'))
     if (-not (Test-Path $buildScript)) {
         throw "Build script not found: $buildScript"
