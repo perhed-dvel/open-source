@@ -143,6 +143,7 @@ try {
     New-Item -Path $tempDir -ItemType Directory -Force | Out-Null
     $tempScript = Join-Path $tempDir 'build-spec.ps1'
     Copy-Item -Path $buildScript -Destination $tempScript -Force
+    Copy-Item -Path (Join-Path $scriptDir 'BuildSpecArgs.ps1') -Destination (Join-Path $tempDir 'BuildSpecArgs.ps1') -Force
     Write-Verbose "Copied build script to: $tempScript"
 
     # Construct LabVIEWPath for Windows container

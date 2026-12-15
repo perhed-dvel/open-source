@@ -7,6 +7,7 @@ List of available GitHub Actions.
 - [build-lvlibp](./build-lvlibp.md): Build a LabVIEW project’s build specification into a Packed Project Library (.lvlibp)
 - [build-spec-docker-linux](./build-spec-docker-linux.md) – Build LabVIEW build specification using Linux Docker container
 - [build-spec-all-docker-windows](./build-spec-all-docker-windows.md) – Build every specification in each listed LabVIEW project inside a Windows Docker container
+- [build-spec-multi-docker-windows](./build-spec-multi-docker-windows.md) – Build every listed project in one Windows Docker container and one LabVIEW process
 - [build-spec-docker-windows](./build-spec-docker-windows.md) – Build LabVIEW build specification using Windows Docker container
 - [build-spec-github-hosted-windows](./build-spec-github-hosted-windows.md) – Build LabVIEW build specification using Windows GitHub-hosted runner
 - [build-vi-package](./build-vi-package.md): Update VIPB display information and build a VI package using g-cli.

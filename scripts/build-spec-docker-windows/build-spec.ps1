@@ -30,6 +30,8 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+. (Join-Path $PSScriptRoot 'BuildSpecArgs.ps1')
+
 Write-Host "Building LabVIEW build specification..."
 Write-Host "LabVIEW: $LabVIEWPath"
 Write-Host "Project: $ProjectPath"
@@ -46,15 +48,15 @@ if ($Version) {
         throw "Helper VI not found at: $helperVI"
     }
 
-    # Format arguments for logging - show "" only for empty strings
-    $projectArg = if ($ProjectPath) { $ProjectPath } else { '""' }
-    $buildSpecArg = if ($BuildSpecName) { $BuildSpecName } else { '""' }
-    $targetArg = if ($TargetName) { $TargetName } else { '""' }
-    $versionArg = if ($Version) { $Version } else { '""' }
-    
-    Write-Host "Executing: LabVIEWCLI -OperationName RunVI -LabVIEWPath `"$LabVIEWPath`" -VIPath `"$helperVI`" `"$projectArg`" `"$buildSpecArg`" `"$targetArg`" `"$versionArg`" -Headless"
-    
-    & LabVIEWCLI -OperationName RunVI -LabVIEWPath $LabVIEWPath -VIPath $helperVI $projectArg $buildSpecArg $targetArg $versionArg -Headless
+    $versionArgs = Get-SetBuildVersionArguments `
+        -LabVIEWPath $LabVIEWPath `
+        -VIPath $helperVI `
+        -ProjectPath $ProjectPath `
+        -BuildSpecName $BuildSpecName `
+        -TargetName $TargetName `
+        -Version $Version
+    Write-Host "Executing: LabVIEWCLI $($versionArgs -join ' ')"
+    & LabVIEWCLI @versionArgs
     $setVersionExit = $LASTEXITCODE
     
     if ($setVersionExit -ne 0) {
@@ -66,22 +68,11 @@ if ($Version) {
     Write-Host "Skipping build specification version set - using version from build spec(s)"
 }
 
-# Construct LabVIEWCLI command
-$cliArgs = @(
-    '-OperationName', 'ExecuteBuildSpec'
-    '-LabVIEWPath', $LabVIEWPath
-    '-ProjectPath', $ProjectPath
-)
-
-if (-not [string]::IsNullOrWhiteSpace($TargetName)) {
-    $cliArgs += '-TargetName', $TargetName
-}
-
-if (-not [string]::IsNullOrWhiteSpace($BuildSpecName)) {
-    $cliArgs += '-BuildSpecName', $BuildSpecName
-}
-$cliArgs += '-PortNumber 3363'
-$cliArgs += '-Headless'
+$cliArgs = Get-ExecuteBuildSpecArguments `
+    -LabVIEWPath $LabVIEWPath `
+    -ProjectPath $ProjectPath `
+    -TargetName $TargetName `
+    -BuildSpecName $BuildSpecName
 
 Write-Host "Executing: LabVIEWCLI $($cliArgs -join ' ')"
 
