@@ -1112,6 +1112,31 @@ function Invoke-ViaLvDocker {
     return Invoke-OpenSourceActionScript -ScriptSegments @('via-lv-docker','RunViaLvDocker.ps1') -Arguments $args -DryRun:$DryRun -gcliPath $gcliPath
 }
 
+# Zips a workspace folder recursively into a zip file.
+# SourceDirectory: Folder to zip, relative to the workspace.
+# DestinationPath: Zip file path, relative to the workspace or absolute.
+# DryRun: If set, prints the command instead of executing it.
+# gcliPath: Optional path prepended to PATH for locating the g CLI.
+function Invoke-ZipFolder {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] [string] $SourceDirectory,
+        [Parameter(Mandatory)] [string] $DestinationPath,
+        [switch] $DryRun,
+        [string] $gcliPath
+    )
+    Write-Information "Invoking ZipFolder" -InformationAction Continue
+    $arguments = @{
+        SourceDirectory = $SourceDirectory
+        DestinationPath = $DestinationPath
+    }
+    return Invoke-OpenSourceActionScript `
+        -ScriptSegments @('zip-folder', 'ZipFolder.ps1') `
+        -Arguments $arguments `
+        -DryRun:$DryRun `
+        -gcliPath $gcliPath
+}
+
 # Generates a CycloneDX SBOM for a LabVIEW build spec using `vipm sbom`.
 # Assumes VIPM CLI is already installed/activated and LabVIEW is available on
 # the runner; the caller is responsible for that (same as ni/labview-icon-editor#540's

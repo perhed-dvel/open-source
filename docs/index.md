@@ -49,6 +49,7 @@ Open Source LabVIEW Actions unifies LabVIEW [CI/CD](glossary.md#ci-cd) scripts b
 | [setup-labview](actions/setup-labview.md) | Downloads, installs and activates LabVIEW Community Edition from an ISO image for CI/CD environments. |
 | [setup-mkdocs](actions/setup-mkdocs.md) | Install a pinned MkDocs with caching. |
 | [via-lv-docker](actions/via-lv-docker.md) | Execute LabVIEW VI Analyzer tests using a Docker container and parse results. |
+| [zip-folder](actions/zip-folder.md) | Zip a workspace folder recursively to a relative or absolute path. |
 
 ## Workflow Examples
 

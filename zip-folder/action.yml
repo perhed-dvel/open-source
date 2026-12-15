@@ -1,0 +1,41 @@
+name: 'Zip Folder'
+description: 'Zip a workspace folder recursively'
+inputs:
+  source_directory:
+    description: 'Folder to zip, relative to the workspace.'
+    required: true
+  destination_path:
+    description: 'Zip file path. Relative paths are resolved from the workspace. Absolute paths are used as given.'
+    required: true
+  working_directory:
+    description: 'Working directory where the action will run.'
+    required: false
+  log_level:
+    description: 'Verbosity level (ERROR, WARN, INFO, DEBUG).'
+    default: 'INFO'
+    required: false
+  dry_run:
+    description: 'If true, simulate the action without side effects.'
+    default: false
+    required: false
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Dispatch zip-folder
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $args = @{
+          SourceDirectory = '${{ inputs.source_directory }}'
+          DestinationPath = '${{ inputs.destination_path }}'
+        }
+        $params = @{
+          ActionName = 'zip-folder'
+          ArgsJson   = ($args | ConvertTo-Json -Compress)
+          LogLevel   = '${{ inputs.log_level }}'
+        }
+        if ('${{ inputs.dry_run }}' -eq 'true') { $params['DryRun'] = $true }
+        if ('${{ inputs.working_directory }}') { $params['WorkingDirectory'] = '${{ inputs.working_directory }}' }
+        & '${{ github.action_path }}/../actions/Invoke-OSAction.ps1' @params
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

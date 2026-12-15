@@ -1667,6 +1667,31 @@
       }
     }
   },
+  "Invoke-ZipFolder": {
+    "description": "Zips a workspace folder recursively into a zip file. SourceDirectory: Folder to zip, relative to the workspace. DestinationPath: Zip file path, relative to the workspace or absolute. DryRun: If set, prints the command instead of executing it. gcliPath: Optional path prepended to PATH for locating the g CLI.",
+    "parameters": {
+      "DestinationPath": {
+        "type": "string",
+        "required": true,
+        "description": "Zip file path, relative to the workspace or absolute"
+      },
+      "DryRun": {
+        "type": "boolean",
+        "required": false,
+        "description": "If set, prints the command instead of executing it"
+      },
+      "gcliPath": {
+        "type": "string",
+        "required": false,
+        "description": "Optional path prepended to PATH for locating the g CLI"
+      },
+      "SourceDirectory": {
+        "type": "string",
+        "required": true,
+        "description": "Folder to zip, relative to the workspace"
+      }
+    }
+  },
   "Normalize-RelativePath": {
     "description": "Normalizes a RelativePath value against an optional base directory. RelativePath: Path to normalize. BaseDirectory: Directory used to resolve the relative path. Defaults to the current location.",
     "parameters": {

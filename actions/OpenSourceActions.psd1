@@ -1,6 +1,6 @@
 @{
   RootModule            = 'OpenSourceActions.psm1'
-  ModuleVersion         = '1.5.0'
+  ModuleVersion         = '1.6.0'
   GUID                  = '8c0a64c5-6a52-4d7e-9f74-8f79f21f1b2c'
   Author                = 'LabVIEW Community CI/CD'
   CompanyName           = 'LabVIEW Community'
@@ -44,6 +44,7 @@
     'Invoke-SetupNipm'
     'Invoke-UpdateVipmDependencies'
     'Invoke-ViaLvDocker'
+    'Invoke-ZipFolder'
   )
 
   PrivateData = @{
@@ -55,6 +56,7 @@
         '1.3.0 - Add Windows-container LabVIEWCLI actions: mass-compile, run-vi-analyzer, and create-comparison-report.'
         '1.4.0 - Add build-spec-all-docker-windows. One version is applied to every specification in every listed project.'
         '1.5.0 - Add build-spec-multi-docker-windows. One container and one LabVIEW process build every listed project.'
+        '1.6.0 - Add zip-folder. Zip a workspace folder recursively to a relative or absolute path.'
       )
     }
   }

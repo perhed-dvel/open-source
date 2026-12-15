@@ -35,6 +35,7 @@ List of available GitHub Actions.
 - [setup-nipm](./setup-nipm.md): Installs and configures NI Package Manager (NIPM) for LabVIEW package management in CI/CD environments.
 - [update-vipm-dependencies](./update-vipm-dependencies.md): Bump every dependency in a VIPM manifest to its latest available version and regenerate the lock file.
 - [via-lv-docker](via-lv-docker.md): Execute LabVIEW VI Analyzer tests using a Docker container and parse results.
+- [zip-folder](./zip-folder.md): Zip a workspace folder recursively to a relative or absolute path.
 
 ## See also
 
