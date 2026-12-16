@@ -1340,6 +1340,59 @@
       }
     }
   },
+  "Invoke-RunCarayaTests": {
+    "description": "Runs Caraya test VIs inside a Windows LabVIEW container and writes a JUnit report. TestPaths: One Windows path per line, relative to the workspace. MinimumSupportedLVVersion: LabVIEW version year for the tests (for example 2026). SupportedBitness: Bitness of the LabVIEW environment (\"32\" or \"64\"). ReportPath: JUnit report path, relative to the workspace. DockerImage: Docker image name. ImageTag: Docker image tag. SkipPullIfPresent: When true, skip docker pull if the image is already present. DryRun: If set, prints the command instead of executing it. gcliPath: Optional path prepended to PATH for locating the g CLI.",
+    "parameters": {
+      "DockerImage": {
+        "type": "string",
+        "required": false,
+        "default": "nationalinstruments/labview",
+        "description": "Docker image name"
+      },
+      "DryRun": {
+        "type": "boolean",
+        "required": false,
+        "description": "If set, prints the command instead of executing it"
+      },
+      "gcliPath": {
+        "type": "string",
+        "required": false,
+        "description": "Optional path prepended to PATH for locating the g CLI"
+      },
+      "ImageTag": {
+        "type": "string",
+        "required": false,
+        "default": "2026q1-windows",
+        "description": "Docker image tag"
+      },
+      "MinimumSupportedLVVersion": {
+        "type": "string",
+        "required": true,
+        "description": "LabVIEW version year for the tests (for example 2026)"
+      },
+      "ReportPath": {
+        "type": "string",
+        "required": false,
+        "default": "caraya-junit.xml",
+        "description": "JUnit report path, relative to the workspace"
+      },
+      "SkipPullIfPresent": {
+        "type": "boolean",
+        "required": false,
+        "description": "When true, skip docker pull if the image is already present"
+      },
+      "SupportedBitness": {
+        "type": "string",
+        "required": true,
+        "description": "Bitness of the LabVIEW environment (\"32\" or \"64\")"
+      },
+      "TestPaths": {
+        "type": "string",
+        "required": true,
+        "description": "One Windows path per line, relative to the workspace"
+      }
+    }
+  },
   "Invoke-RunPesterTests": {
     "description": "Runs Pester tests located in the specified working directory. WorkingDirectory: Path containing the Pester tests to execute. DryRun: If set, prints the command instead of executing it. gcliPath: Optional path prepended to PATH for locating the g CLI.",
     "parameters": {

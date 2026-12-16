@@ -1,0 +1,65 @@
+name: 'Run Caraya Tests'
+description: 'Run Caraya test VIs inside a Windows LabVIEW container and write a JUnit report'
+inputs:
+  test_paths:
+    description: 'One Windows path per line, relative to the workspace. A line is a VI or a folder.'
+    required: true
+  minimum_supported_lv_version:
+    description: 'LabVIEW version year for the tests (e.g., "2021", "2026").'
+    required: true
+  supported_bitness:
+    description: 'Bitness of the LabVIEW environment ("32" or "64").'
+    required: true
+  report_path:
+    description: 'JUnit report path, relative to the workspace.'
+    required: false
+    default: 'caraya-junit.xml'
+  docker_image:
+    description: 'Docker image name.'
+    required: false
+    default: 'nationalinstruments/labview'
+  image_tag:
+    description: 'Docker image tag.'
+    required: false
+    default: '2026q1-windows'
+  skip_pull_if_present:
+    description: 'If true, skip docker pull when the image is already present.'
+    required: false
+    default: false
+  working_directory:
+    description: 'Working directory where the action will run.'
+    required: false
+  log_level:
+    description: 'Verbosity level (ERROR, WARN, INFO, DEBUG).'
+    default: 'INFO'
+    required: false
+  dry_run:
+    description: 'If true, simulate the action without side effects.'
+    default: false
+    required: false
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Dispatch run-caraya-tests
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $args = @{
+          TestPaths                 = '${{ inputs.test_paths }}'
+          MinimumSupportedLVVersion = '${{ inputs.minimum_supported_lv_version }}'
+          SupportedBitness          = '${{ inputs.supported_bitness }}'
+          ReportPath                = '${{ inputs.report_path }}'
+          DockerImage               = '${{ inputs.docker_image }}'
+          ImageTag                  = '${{ inputs.image_tag }}'
+        }
+        if ('${{ inputs.skip_pull_if_present }}' -eq 'true') { $args['SkipPullIfPresent'] = $true }
+        $params = @{
+          ActionName = 'run-caraya-tests'
+          ArgsJson   = ($args | ConvertTo-Json -Compress)
+          LogLevel   = '${{ inputs.log_level }}'
+        }
+        if ('${{ inputs.dry_run }}' -eq 'true') { $params['DryRun'] = $true }
+        if ('${{ inputs.working_directory }}') { $params['WorkingDirectory'] = '${{ inputs.working_directory }}' }
+        & '${{ github.action_path }}/../actions/Invoke-OSAction.ps1' @params
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -69,6 +69,7 @@ nav:
           - Rename File: actions/rename-file.md
           - Restore Setup LV Source: actions/restore-setup-lv-source.md
           - Revert Development Mode: actions/revert-development-mode.md
+          - Run Caraya Tests: actions/run-caraya-tests.md
           - Run Pester Tests: actions/run-pester-tests.md
           - Run Unit Tests: actions/run-unit-tests.md
           - Run VI Analyzer: actions/run-vi-analyzer.md

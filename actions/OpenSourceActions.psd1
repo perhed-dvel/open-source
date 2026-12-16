@@ -1,6 +1,6 @@
 @{
   RootModule            = 'OpenSourceActions.psm1'
-  ModuleVersion         = '1.6.0'
+  ModuleVersion         = '1.7.0'
   GUID                  = '8c0a64c5-6a52-4d7e-9f74-8f79f21f1b2c'
   Author                = 'LabVIEW Community CI/CD'
   CompanyName           = 'LabVIEW Community'
@@ -35,6 +35,7 @@
     'Invoke-RenameFile'
     'Invoke-RestoreSetupLVSource'
     'Invoke-RevertDevelopmentMode'
+    'Invoke-RunCarayaTests'
     'Invoke-RunPesterTests'
     'Invoke-RunUnitTests'
     'Invoke-RunViAnalyzer'
@@ -57,6 +58,7 @@
         '1.4.0 - Add build-spec-all-docker-windows. One version is applied to every specification in every listed project.'
         '1.5.0 - Add build-spec-multi-docker-windows. One container and one LabVIEW process build every listed project.'
         '1.6.0 - Add zip-folder. Zip a workspace folder recursively to a relative or absolute path.'
+        '1.7.0 - Add run-caraya-tests. Run Caraya VIs in one Windows container and write a JUnit report.'
       )
     }
   }

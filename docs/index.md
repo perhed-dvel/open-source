@@ -42,6 +42,7 @@ Open Source LabVIEW Actions unifies LabVIEW [CI/CD](glossary.md#ci-cd) scripts b
 | [rename-file](actions/rename-file.md) | Rename a file if it exists. |
 | [restore-setup-lv-source](actions/restore-setup-lv-source.md) | Restore the LabVIEW source setup by unzipping the LabVIEW Icon API and removing the INI token. |
 | [revert-development-mode](actions/revert-development-mode.md) | Restore the repository from development mode by restoring packaged sources and closing LabVIEW. |
+| [run-caraya-tests](actions/run-caraya-tests.md) | Run Caraya test VIs inside a Windows LabVIEW container and write a JUnit report. |
 | [run-pester-tests](actions/run-pester-tests.md) | Run PowerShell Pester tests in a repository. |
 | [run-unit-tests](actions/run-unit-tests.md) | Run LabVIEW unit tests via the LabVIEW Unit Test Framework CLI and report pass/fail/error using standard exit codes. |
 | [run-vi-analyzer](actions/run-vi-analyzer.md) | Run VI Analyzer with LabVIEWCLI inside a Windows LabVIEW container and summarize the HTML report. |

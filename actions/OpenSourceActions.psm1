@@ -810,6 +810,46 @@ function Invoke-RevertDevelopmentMode {
     return Invoke-OpenSourceActionScript -ScriptSegments @('revert-development-mode','RevertDevelopmentMode.ps1') -Arguments $args -DryRun:$DryRun -gcliPath $gcliPath
 }
 
+# Runs Caraya test VIs inside a Windows LabVIEW container and writes a JUnit report.
+# TestPaths: One Windows path per line, relative to the workspace.
+# MinimumSupportedLVVersion: LabVIEW version year for the tests (for example 2026).
+# SupportedBitness: Bitness of the LabVIEW environment ("32" or "64").
+# ReportPath: JUnit report path, relative to the workspace.
+# DockerImage: Docker image name.
+# ImageTag: Docker image tag.
+# SkipPullIfPresent: When true, skip docker pull if the image is already present.
+# DryRun: If set, prints the command instead of executing it.
+# gcliPath: Optional path prepended to PATH for locating the g CLI.
+function Invoke-RunCarayaTests {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] [string] $TestPaths,
+        [Parameter(Mandatory)] [string] $MinimumSupportedLVVersion,
+        [Parameter(Mandatory)] [string] $SupportedBitness,
+        [Parameter()] [string] $ReportPath = 'caraya-junit.xml',
+        [Parameter()] [string] $DockerImage = 'nationalinstruments/labview',
+        [Parameter()] [string] $ImageTag = '2026q1-windows',
+        [Parameter()] [switch] $SkipPullIfPresent,
+        [switch] $DryRun,
+        [string] $gcliPath
+    )
+    Write-Information "Invoking RunCarayaTests" -InformationAction Continue
+    $arguments = @{
+        TestPaths                 = $TestPaths
+        MinimumSupportedLVVersion = $MinimumSupportedLVVersion
+        SupportedBitness          = $SupportedBitness
+        ReportPath                = $ReportPath
+        DockerImage               = $DockerImage
+        ImageTag                  = $ImageTag
+    }
+    if ($SkipPullIfPresent) { $arguments['SkipPullIfPresent'] = $true }
+    return Invoke-OpenSourceActionScript `
+        -ScriptSegments @('run-caraya-tests', 'RunCarayaTests.ps1') `
+        -Arguments $arguments `
+        -DryRun:$DryRun `
+        -gcliPath $gcliPath
+}
+
 # Runs Pester tests located in the specified working directory.
 # WorkingDirectory: Path containing the Pester tests to execute.
 # DryRun: If set, prints the command instead of executing it.
