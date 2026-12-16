@@ -76,24 +76,18 @@ function Expand-CarayaTestVis {
     return ,$vis
 }
 
-function Get-CarayaCliViPath {
-    param(
-        [Parameter(Mandatory)][string]$LabVIEWPath
-    )
-
-    $root = (Split-Path -Parent $LabVIEWPath).TrimEnd('\')
-    return ($root + '\vi.lib\addons\_JKI Toolkits\Caraya\Caraya CLI.vi')
-}
-
 function Get-CarayaCliArguments {
     param(
-        [Parameter(Mandatory)][string]$LabVIEWPath,
+        [Parameter(Mandatory)][string]$LabVIEWVersion,
         [Parameter(Mandatory)][string]$TestViPath,
         [Parameter(Mandatory)][string]$ReportPath
     )
 
+    # g-cli --lv-ver "<version>" -- caraya -- -s "<vi>" -x "<report>" -r 0 -v 0 -i 0
     $cli = @(
-        (Get-CarayaCliViPath -LabVIEWPath $LabVIEWPath),
+        '--lv-ver', $LabVIEWVersion,
+        '--',
+        'caraya',
         '--',
         '-s', $TestViPath,
         '-x', $ReportPath,

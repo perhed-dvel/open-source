@@ -4,7 +4,7 @@
 
 Run Caraya test VIs inside one Windows Docker container and write one JUnit report. The container image must already contain Caraya. Each line of `test_paths` is a Windows path relative to the workspace. A `.vi` line is that VI. A folder line is the `.vi` files directly in that folder, not in subfolders.
 
-The action starts `Caraya CLI.vi` once per VI. The reports are merged into `report_path` on the workspace, so the file remains after the container is removed. The action fails when LabVIEW exits non-zero, a report is missing, or the JUnit report contains a failure or an error.
+The action runs `g-cli --lv-ver "<version>" -- caraya` once per VI. The reports are merged into `report_path` on the workspace, so the file remains after the container is removed. The action fails when g-cli exits non-zero, a report is missing, or the JUnit report contains a failure or an error.
 
 ## Parameters
 
@@ -59,4 +59,4 @@ Common parameters are described in [Common parameters](../common-parameters.md).
 ## Return Codes
 
 - `0` - every VI ran and the JUnit report contains no failures or errors
-- non-zero - a path was missing, Caraya is not in the image, LabVIEW failed, or the report contains a failure or an error
+- non-zero - a path was missing, g-cli failed, or the report contains a failure or an error

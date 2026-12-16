@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
-    [string]$LabVIEWPath,
+    [string]$LabVIEWVersion,
 
     [Parameter(Mandatory = $true)]
     [string]$TestsFile,
@@ -19,13 +19,16 @@ $ErrorActionPreference = 'Stop'
 function Format-CarayaProcessArguments {
     param([string[]]$Arguments)
     $quoted = @()
+    $previous = ''
     foreach ($arg in $Arguments) {
-        if ($arg.Contains(' ') -or $arg.Contains('"')) {
+        $quote = $previous -eq '--lv-ver' -or $arg.Contains(' ') -or $arg.Contains('"') -or $arg.Contains('\') -or $arg.Contains('.')
+        if ($quote) {
             $quoted += '"' + $arg.Replace('"', '\"') + '"'
         }
         else {
             $quoted += $arg
         }
+        $previous = $arg
     }
     return ($quoted -join ' ')
 }
@@ -36,31 +39,36 @@ function Stop-CarayaLabVIEW {
 
 $tempReports = @()
 try {
-    $cliVi = Get-CarayaCliViPath -LabVIEWPath $LabVIEWPath
-    if (-not (Test-Path -LiteralPath $cliVi)) {
-        throw "The image does not contain Caraya: $cliVi"
-    }
-    $reportDirectory = Split-Path -Parent $ReportPath
-    if ($reportDirectory -and -not (Test-Path -LiteralPath $reportDirectory)) {
-        New-Item -Path $reportDirectory -ItemType Directory -Force | Out-Null
+    $mergedReportDirectory = Split-Path -Parent $ReportPath
+    if ($mergedReportDirectory -and -not (Test-Path -LiteralPath $mergedReportDirectory)) {
+        New-Item -Path $mergedReportDirectory -ItemType Directory -Force | Out-Null
     }
 
+    # Relative -x names are resolved from this directory, which is C:\scripts in the container.
+    $reportDirectory = $PSScriptRoot
     $vis = @(Get-Content -LiteralPath $TestsFile)
     $index = 0
     foreach ($line in $vis) {
         $vi = $line.Trim()
         if (-not $vi) { continue }
-        $tempReport = Join-Path $env:TEMP ("caraya-{0}.xml" -f $index)
+        $reportName = "caraya-{0}.xml" -f $index
+        $tempReport = Join-Path $reportDirectory $reportName
         if (Test-Path -LiteralPath $tempReport) {
             Remove-Item -LiteralPath $tempReport -Force
         }
-        $cliArgs = Get-CarayaCliArguments -LabVIEWPath $LabVIEWPath -TestViPath $vi -ReportPath $tempReport
-        Write-Host ("Executing: {0} {1}" -f $LabVIEWPath, (Format-CarayaProcessArguments -Arguments $cliArgs))
-        $process = Start-Process -FilePath $LabVIEWPath -ArgumentList (Format-CarayaProcessArguments -Arguments $cliArgs) -Wait -PassThru -WindowStyle Hidden
-        Stop-CarayaLabVIEW
-        if ($null -eq $process -or $process.ExitCode -ne 0) {
-            $exitCode = 1
-            if ($null -ne $process) { $exitCode = $process.ExitCode }
+        Write-Host "=== Running test: $vi ==="
+        $cliArgs = Get-CarayaCliArguments -LabVIEWVersion $LabVIEWVersion -TestViPath $vi -ReportPath $reportName
+        Write-Host ("Executing: g-cli {0}" -f (Format-CarayaProcessArguments -Arguments $cliArgs))
+        Push-Location -LiteralPath $reportDirectory
+        try {
+            & g-cli @cliArgs
+            $exitCode = $LASTEXITCODE
+        }
+        finally {
+            Pop-Location
+            Stop-CarayaLabVIEW
+        }
+        if ($exitCode -ne 0) {
             throw "Caraya failed for $vi (exit code: $exitCode)"
         }
         if (-not (Test-Path -LiteralPath $tempReport)) {

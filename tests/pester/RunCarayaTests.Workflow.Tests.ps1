@@ -40,6 +40,14 @@ Describe 'RunCarayaTests.Workflow' {
         $LASTEXITCODE | Should -Be 0
     }
 
+    It 'builds the g-cli caraya command [REQ-052]' -Tag 'REQ-052' {
+        $cli = Get-CarayaCliArguments `
+            -LabVIEWVersion '2026' `
+            -TestViPath 'C:\workspace\DQMH_Example\Unit Tests\Acquisition - Apply Calibration.vi' `
+            -ReportPath 'caraya-0.xml'
+        ($cli -join ' ') | Should -Be '--lv-ver 2026 -- caraya -- -s C:\workspace\DQMH_Example\Unit Tests\Acquisition - Apply Calibration.vi -x caraya-0.xml -r 0 -v 0 -i 0'
+    }
+
     It 'expands a folder to the VIs directly inside it [REQ-052]' -Tag 'REQ-052' {
         $root = Join-Path $TestDrive 'workspace'
         $tests = Join-Path $root 'Tests'

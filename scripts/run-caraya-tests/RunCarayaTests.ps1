@@ -53,9 +53,10 @@ try {
     Copy-Item -Path (Join-Path $PSScriptRoot 'run-caraya-tests-inner.ps1') -Destination $stage -Force
     Set-Content -Path (Join-Path $stage 'tests.txt') -Value $containerVis -Encoding unicode
 
-    $labviewPath = Get-ContainerLabVIEWExecutable -Version $MinimumSupportedLVVersion -Bitness $SupportedBitness
+    # g-cli selects LabVIEW with --lv-ver. SupportedBitness stays on the action contract.
+    Write-Information "LabVIEW $MinimumSupportedLVVersion ($SupportedBitness-bit) via g-cli" -InformationAction Continue
     $argumentList = @()
-    $argumentList += ConvertTo-QuotedContainerArgument -Name 'LabVIEWPath' -Value $labviewPath
+    $argumentList += ConvertTo-QuotedContainerArgument -Name 'LabVIEWVersion' -Value $MinimumSupportedLVVersion
     $argumentList += ConvertTo-QuotedContainerArgument -Name 'TestsFile' -Value 'C:\scripts\tests.txt'
     $argumentList += ConvertTo-QuotedContainerArgument -Name 'ReportPath' -Value $containerReport
 
