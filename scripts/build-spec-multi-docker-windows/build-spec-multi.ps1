@@ -133,7 +133,7 @@ try {
         $relativePath = $project.Trim()
         if (-not $relativePath) { continue }
         $containerProject = Join-Path 'C:\workspace' $relativePath
-        Write-Host "Building all specifications in $containerProject"
+        Write-Host "=== Building all specifications in $containerProject ==="
         $argumentList = @(
             '-NoProfile', '-File', $buildScript,
             '-LabVIEWPath', $LabVIEWPath,
