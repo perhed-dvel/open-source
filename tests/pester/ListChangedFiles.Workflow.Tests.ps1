@@ -133,6 +133,10 @@ Describe 'ListChangedFiles.Workflow' {
 '@
         $affected = Get-AffectedLvlibs -Workspace $root -ChangedPaths @('DQMH_Example/Libraries/Logger/Main.vi')
         @($affected) | Should -Be @('DQMH_Example/Libraries/Logger/Logger.lvlib')
+        $unfiltered = Get-ChangedFilesFromNameStatus -NameStatusLines @("M`tDQMH_Example/Libraries/Logger/Main.vi")
+        $changedPaths = @(Get-LvlibChangedPaths -Groups $unfiltered)
+        @(Get-AffectedLvlibs -Workspace $root -ChangedPaths $changedPaths) |
+            Should -Be @('DQMH_Example/Libraries/Logger/Logger.lvlib')
         New-Item -ItemType File -Path (Join-Path $logger 'Main.vi') -Force | Out-Null
         New-Item -ItemType File -Path (Join-Path $root 'DQMH_Example/Libraries/Main.vi') -Force | Out-Null
         Resolve-LvlibUrl -LvlibFullPath $lvlib -Url '../Main.vi' | Should -Be $expected

@@ -25,7 +25,8 @@ function Test-ChangedFileExtension {
         [string[]]$Extensions
     )
 
-    $candidates = @($Extensions)
+    # An unbound [string[]] is $null, and @($null) has one element.
+    $candidates = @($Extensions | Where-Object { $_ })
     if ($candidates.Count -eq 0) {
         return $true
     }
