@@ -184,8 +184,9 @@ function Resolve-LvlibUrl {
         return [System.IO.Path]::GetFullPath($decoded)
     }
     $base = Split-Path -Parent $LvlibFullPath
-    $separator = [string][System.IO.Path]::DirectorySeparatorChar
-    $relative = $decoded -replace '[\\/]', $separator
+    # String.Replace accepts the separator character. -replace treats "\" as a regex replacement and throws.
+    $separator = [System.IO.Path]::DirectorySeparatorChar
+    $relative = $decoded.Replace('\', $separator).Replace('/', $separator)
     return [System.IO.Path]::GetFullPath(([System.IO.Path]::Combine($base, $relative)))
 }
 
