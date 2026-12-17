@@ -1228,6 +1228,34 @@ function Invoke-GenerateSbom {
     return $result
 }
 
+# Lists files changed between a base ref and HEAD.
+# BaseRef: Git ref compared against HEAD for changed files.
+# Extensions: Comma-separated extensions such as vi and ctl, with or without a leading dot, and empty includes every changed file.
+# IncludeParentLvlibs: When true, also return a library that lists an affected child library.
+# DryRun: If set, prints the command instead of executing it.
+# gcliPath: Optional path prepended to PATH for locating the g CLI.
+function Invoke-ListChangedFiles {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] [string] $BaseRef,
+        [Parameter()] [string] $Extensions = '',
+        [Parameter()] [switch] $IncludeParentLvlibs,
+        [switch] $DryRun,
+        [string] $gcliPath
+    )
+    Write-Information "Invoking ListChangedFiles" -InformationAction Continue
+    $arguments = @{
+        BaseRef    = $BaseRef
+        Extensions = $Extensions
+    }
+    if ($IncludeParentLvlibs) { $arguments['IncludeParentLvlibs'] = $true }
+    return Invoke-OpenSourceActionScript `
+        -ScriptSegments @('list-changed-files', 'ListChangedFiles.ps1') `
+        -Arguments $arguments `
+        -DryRun:$DryRun `
+        -gcliPath $gcliPath
+}
+
 # Mass compiles a directory with LabVIEWCLI inside a Windows LabVIEW container.
 # MinimumSupportedLVVersion: LabVIEW version year for the compile (for example 2026).
 # SupportedBitness: Bitness of the LabVIEW environment ("32" or "64").

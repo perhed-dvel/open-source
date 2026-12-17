@@ -56,12 +56,7 @@ $baseRoot = Join-Path $scratch 'base'
 $failed = $false
 
 try {
-    $nameStatus = & git -c core.quotepath=false diff --name-status "${BaseRef}...HEAD"
-    if ($LASTEXITCODE -ne 0) {
-        throw "git diff --name-status ${BaseRef}...HEAD failed with exit code $LASTEXITCODE"
-    }
-
-    $groups = Get-LabVIEWDiffGroups -NameStatusLines @($nameStatus)
+    $groups = Get-ChangedFilesSinceRef -BaseRef $BaseRef -Extensions '.vi,.ctl,.vit'
     $labviewPath = Get-ContainerLabVIEWExecutable -Version $MinimumSupportedLVVersion -Bitness $SupportedBitness
     $summaryRows = @()
 

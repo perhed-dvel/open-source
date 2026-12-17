@@ -399,6 +399,13 @@
       ]
     },
     {
+      "id": "REQ-053",
+      "description": "List files changed between a base ref and HEAD. An extension filter limits the file list. The action also returns each library whose own file or a listed member changed, and parent libraries only when requested.",
+      "tests": [
+        "ListChangedFiles.Workflow.Tests"
+      ]
+    },
+    {
       "id": "REQIE-001",
       "description": "After checking out the LabVIEW icon editor repository, PreSequence: The sequencer shall enumerate and record the build matrix used by the workflow (LabVIEW versions and bitness). Acceptance: a 'matrix.json' file exists listing each tuple {\"lv-version\": \"2021\"|\"2023\", \"bitness\": \"32\"|\"64\"} with at least [ [\"2021\",\"32\"], [\"2021\",\"64\"], [\"2023\",\"64\"] ]. g-cli is expected at 'C:\\Program Files\\G-CLI\\bin\\g-cli.exe'.",
       "skip_dry_run": true,

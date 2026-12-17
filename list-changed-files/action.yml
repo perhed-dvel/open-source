@@ -1,0 +1,68 @@
+name: 'List Changed Files'
+description: 'List files changed between a base ref and HEAD'
+inputs:
+  base_ref:
+    description: 'Git ref compared against HEAD for changed files. Callers need fetch-depth 0.'
+    required: true
+  extensions:
+    description: 'Comma-separated extensions such as .vi,.ctl. A leading dot is optional. Empty includes every changed file.'
+    required: false
+    default: ''
+  include_parent_lvlibs:
+    description: 'If true, also return a library that lists an affected child library.'
+    required: false
+    default: false
+  working_directory:
+    description: 'Working directory where the action will run.'
+    required: false
+  log_level:
+    description: 'Verbosity level (ERROR, WARN, INFO, DEBUG).'
+    default: 'INFO'
+    required: false
+  dry_run:
+    description: 'If true, simulate the action without side effects.'
+    default: false
+    required: false
+
+outputs:
+  files:
+    description: 'Changed files that exist at HEAD, one workspace-relative path per line.'
+    value: ${{ steps.dispatch.outputs.files }}
+  added:
+    description: 'Added files, one workspace-relative path per line.'
+    value: ${{ steps.dispatch.outputs.added }}
+  modified:
+    description: 'Modified files, one head path and base path per line, separated by a tab.'
+    value: ${{ steps.dispatch.outputs.modified }}
+  deleted:
+    description: 'Deleted files, one workspace-relative path per line.'
+    value: ${{ steps.dispatch.outputs.deleted }}
+  count:
+    description: 'Number of changed files that exist at HEAD.'
+    value: ${{ steps.dispatch.outputs.count }}
+  lvlibs:
+    description: 'Libraries whose own file or a listed member changed, one workspace-relative path per line.'
+    value: ${{ steps.dispatch.outputs.lvlibs }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Dispatch list-changed-files
+      id: dispatch
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $args = @{
+          BaseRef    = '${{ inputs.base_ref }}'
+          Extensions = '${{ inputs.extensions }}'
+        }
+        if ('${{ inputs.include_parent_lvlibs }}' -eq 'true') { $args['IncludeParentLvlibs'] = $true }
+        $params = @{
+          ActionName = 'list-changed-files'
+          ArgsJson   = ($args | ConvertTo-Json -Compress)
+          LogLevel   = '${{ inputs.log_level }}'
+        }
+        if ('${{ inputs.dry_run }}' -eq 'true') { $params['DryRun'] = $true }
+        if ('${{ inputs.working_directory }}') { $params['WorkingDirectory'] = '${{ inputs.working_directory }}' }
+        & '${{ github.action_path }}/../actions/Invoke-OSAction.ps1' @params
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

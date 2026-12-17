@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Compare VIs changed between a base ref and `HEAD` with LabVIEWCLI `CreateComparisonReport` inside a Windows LabVIEW container. Git runs on the host, because the container does not have the checkout history. The inner script calls `LabVIEWCLI` from `PATH` with `-Headless`.
+Compare VIs changed between a base ref and `HEAD` with LabVIEWCLI `CreateComparisonReport` inside a Windows LabVIEW container. The changed `.vi`, `.ctl`, and `.vit` files come from [list-changed-files](list-changed-files.md), which runs git on the host because the container does not have the checkout history. The inner script calls `LabVIEWCLI` from `PATH` with `-Headless`.
 
 For each modified `.vi`, `.ctl`, or `.vit`, the base revision is checked out as `vi1` so its relative subVI paths still resolve, and the working copy is `vi2`. The report type defaults to `HTMLSingleFile`. `-d` compares the VI without dependencies. Added and deleted files are listed and not compared. A difference does not fail the action unless `fail_on_difference` is true. A non-zero LabVIEWCLI exit does fail the action.
 

@@ -51,7 +51,7 @@ Describe 'CreateComparisonReport.Workflow' {
             "R100`tsrc/OldName.vi`tsrc/NewName.vi",
             "M`tREADME.md"
         )
-        $groups = Get-LabVIEWDiffGroups -NameStatusLines $lines
+        $groups = Get-ChangedFilesFromNameStatus -NameStatusLines $lines -Extensions @('.vi', '.ctl', '.vit')
         @($groups.Modified).Count | Should -Be 2
         $groups.Modified[0].Path | Should -Be 'src/Foo.vi'
         $groups.Modified[1].Path | Should -Be 'src/NewName.vi'

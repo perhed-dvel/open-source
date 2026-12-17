@@ -1,55 +1,16 @@
+. (Join-Path $PSScriptRoot '..' 'list-changed-files' 'ChangedFilesArgs.ps1')
+
 function Get-LabVIEWDiffGroups {
     param(
         [string[]]$NameStatusLines
     )
 
-    $modified = @()
-    $added = @()
-    $deleted = @()
-    $extensions = @('.vi', '.ctl', '.vit')
-
-    foreach ($line in @($NameStatusLines)) {
-        if ([string]::IsNullOrWhiteSpace($line)) { continue }
-        $parts = $line -split "`t"
-        if ($parts.Count -lt 2) { continue }
-        $code = $parts[0].Substring(0, 1).ToUpperInvariant()
-
-        if ($code -eq 'R' -and $parts.Count -ge 3) {
-            $basePath = $parts[1]
-            $path = $parts[2]
-            if (Test-LabVIEWSourceFile -Path $path -Extensions $extensions) {
-                $modified += [pscustomobject]@{ Path = $path; BasePath = $basePath }
-            }
-            continue
-        }
-
-        $path = $parts[1]
-        if (-not (Test-LabVIEWSourceFile -Path $path -Extensions $extensions)) { continue }
-        switch ($code) {
-            'M' { $modified += [pscustomobject]@{ Path = $path; BasePath = $path } }
-            'A' { $added += $path }
-            'D' { $deleted += $path }
-            'C' { $added += $path }
-        }
-    }
-
+    $groups = Get-ChangedFilesFromNameStatus -NameStatusLines $NameStatusLines -Extensions @('.vi', '.ctl', '.vit')
     return [pscustomobject]@{
-        Modified = @($modified)
-        Added    = @($added)
-        Deleted  = @($deleted)
+        Modified = @($groups.Modified)
+        Added    = @($groups.Added)
+        Deleted  = @($groups.Deleted)
     }
-}
-
-function Test-LabVIEWSourceFile {
-    param(
-        [Parameter(Mandatory)][string]$Path,
-        [string[]]$Extensions = @('.vi', '.ctl', '.vit')
-    )
-    $extension = [System.IO.Path]::GetExtension($Path)
-    foreach ($candidate in $Extensions) {
-        if ([string]::Equals($extension, $candidate, [System.StringComparison]::OrdinalIgnoreCase)) { return $true }
-    }
-    return $false
 }
 
 function Get-ComparisonReportFileName {
