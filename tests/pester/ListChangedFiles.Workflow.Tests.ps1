@@ -133,5 +133,13 @@ Describe 'ListChangedFiles.Workflow' {
 '@
         $affected = Get-AffectedLvlibs -Workspace $root -ChangedPaths @('DQMH_Example/Libraries/Logger/Main.vi')
         @($affected) | Should -Be @('DQMH_Example/Libraries/Logger/Logger.lvlib')
+        New-Item -ItemType File -Path (Join-Path $logger 'Main.vi') -Force | Out-Null
+        New-Item -ItemType File -Path (Join-Path $root 'DQMH_Example/Libraries/Main.vi') -Force | Out-Null
+        Resolve-LvlibUrl -LvlibFullPath $lvlib -Url '../Main.vi' | Should -Be $expected
+        $ownsNeighbor = Test-LvlibOwnsNeighborPath `
+            -LibraryRelative 'DQMH_Example/Libraries/Logger/Logger.lvlib' `
+            -MemberRelative 'DQMH_Example/Libraries/Main.vi' `
+            -ChangedPaths @('DQMH_Example/Libraries/Logger/Main.vi')
+        $ownsNeighbor | Should -BeTrue
     }
 }
