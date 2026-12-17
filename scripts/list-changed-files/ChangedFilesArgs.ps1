@@ -135,7 +135,7 @@ function ConvertTo-ComparableRelativePath {
     if ([string]::IsNullOrWhiteSpace($Path)) { return '' }
     $trimmed = ($Path -replace '\\', '/').Trim()
     while ($trimmed.StartsWith('./')) { $trimmed = $trimmed.Substring(2) }
-    return $trimmed.Trim('/')
+    return $trimmed.Trim([char]'/')
 }
 
 function ConvertTo-WorkspaceRelativePath {
