@@ -144,8 +144,9 @@ function ConvertTo-WorkspaceRelativePath {
         [Parameter(Mandatory)][string]$FullPath
     )
 
-    $root = [System.IO.Path]::GetFullPath($Workspace).TrimEnd('\', '/')
-    $full = [System.IO.Path]::GetFullPath($FullPath).TrimEnd('\', '/')
+    $pathTrimChars = [char[]]@('\', '/')
+    $root = [System.IO.Path]::GetFullPath($Workspace).TrimEnd($pathTrimChars)
+    $full = [System.IO.Path]::GetFullPath($FullPath).TrimEnd($pathTrimChars)
     $comparison = [System.StringComparison]::OrdinalIgnoreCase
     if ([string]::Equals($root, $full, $comparison)) { return '' }
     $separator = [System.IO.Path]::DirectorySeparatorChar
@@ -184,10 +185,8 @@ function Resolve-LvlibUrl {
         return [System.IO.Path]::GetFullPath($decoded)
     }
     $base = Split-Path -Parent $LvlibFullPath
-    # Replace(char, char). A quoted '\' is a string, and -replace treats a lone '\' as a regex replacement.
-    $separator = [System.IO.Path]::DirectorySeparatorChar
-    $relative = $decoded.Replace([char]'\', $separator).Replace([char]'/', $separator)
-    return [System.IO.Path]::GetFullPath(([System.IO.Path]::Combine($base, $relative)))
+    # LabVIEW library URLs use forward slashes. Combine and GetFullPath normalize on Windows.
+    return [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($base, $decoded))
 }
 
 function Get-LvlibMemberPaths {
