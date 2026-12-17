@@ -46,7 +46,7 @@ try {
     $allGroups = Get-ChangedFilesFromNameStatus -NameStatusLines $nameStatus
     $files = @($groups.Files)
     foreach ($file in $files) {
-        Write-Information $file -InformationAction Continue
+        Write-Information "File: $file" -InformationAction Continue
     }
     $lvlibs = @(Get-AffectedLvlibs `
         -Workspace (Get-Location).Path `
