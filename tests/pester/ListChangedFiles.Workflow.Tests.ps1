@@ -114,4 +114,24 @@ Describe 'ListChangedFiles.Workflow' {
         $unrelated = Get-AffectedLvlibs -Workspace $root -ChangedPaths @('README.md')
         @($unrelated).Count | Should -Be 0
     }
+
+    It 'resolves a member URL relative to the lvlib file [REQ-053]' -Tag 'REQ-053' {
+        $root = Join-Path $TestDrive 'dqmh'
+        $logger = Join-Path $root 'DQMH_Example/Libraries/Logger'
+        New-Item -ItemType Directory -Path $logger -Force | Out-Null
+        $lvlib = Join-Path $logger 'Logger.lvlib'
+        $expected = [System.IO.Path]::GetFullPath((Join-Path $logger 'Main.vi'))
+        foreach ($url in @('../Main.vi', 'Main.vi', '../Logger/Main.vi')) {
+            Resolve-LvlibUrl -LvlibFullPath $lvlib -Url $url | Should -Be $expected
+        }
+        Set-Content -LiteralPath $lvlib -Encoding utf8 -Value @'
+<?xml version="1.0" encoding="utf-8"?>
+<Library LVVersion="20080000">
+  <Item Name="Logger.lvlib" Type="LVLib" URL="../Logger.lvlib"/>
+  <Item Name="Main.vi" Type="VI" URL="../Main.vi"/>
+</Library>
+'@
+        $affected = Get-AffectedLvlibs -Workspace $root -ChangedPaths @('DQMH_Example/Libraries/Logger/Main.vi')
+        @($affected) | Should -Be @('DQMH_Example/Libraries/Logger/Logger.lvlib')
+    }
 }

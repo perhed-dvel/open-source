@@ -185,8 +185,22 @@ function Resolve-LvlibUrl {
     if ([System.IO.Path]::IsPathRooted($decoded)) {
         return [System.IO.Path]::GetFullPath($decoded)
     }
-    # LabVIEW stores a member URL relative to the .lvlib file, so "../Main.vi" is the VI beside the library.
-    return [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($LvlibFullPath, $decoded))
+    # "../Main.vi" drops the .lvlib file name, so that member is beside the library.
+    # "Main.vi" and "../Logger/Main.vi" are relative to the library folder.
+    $lvlibFull = [System.IO.Path]::GetFullPath($LvlibFullPath)
+    $separator = [System.IO.Path]::DirectorySeparatorChar
+    $relative = $decoded -replace '[\\/]', $separator
+    $libraryDirectory = Split-Path -Parent $lvlibFull
+    $fromFile = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($lvlibFull, $relative))
+    $segments = @($relative.Split($separator) | Where-Object { $_ -and $_ -ne '.' })
+    $folderName = Split-Path -Leaf $libraryDirectory
+    $fromFolder = $segments.Count -eq 0 -or $segments[0] -ne '..' -or (
+        $segments.Count -ge 2 -and $segments[1].Equals($folderName, [System.StringComparison]::OrdinalIgnoreCase)
+    )
+    if ($fromFolder) {
+        return [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($libraryDirectory, $relative))
+    }
+    return $fromFile
 }
 
 function Get-LvlibMemberPaths {
