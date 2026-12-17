@@ -112,11 +112,8 @@ function Get-ChangedFilesSinceRef {
     )
 
     $extensionList = @(Get-ChangedFileExtensionList -Extensions $Extensions)
-    $nameStatus = & git -c core.quotepath=false diff --name-status "${BaseRef}...HEAD"
-    if ($LASTEXITCODE -ne 0) {
-        throw "git diff --name-status ${BaseRef}...HEAD failed with exit code $LASTEXITCODE"
-    }
-    return Get-ChangedFilesFromNameStatus -NameStatusLines @($nameStatus) -Extensions $extensionList
+    $nameStatus = Get-GitNameStatusSinceRef -BaseRef $BaseRef
+    return Get-ChangedFilesFromNameStatus -NameStatusLines $nameStatus -Extensions $extensionList
 }
 
 function Get-GitNameStatusSinceRef {
@@ -175,51 +172,6 @@ function Get-LvlibChangedPaths {
     return $paths
 }
 
-function Get-RelativeParentPath {
-    param([string]$Path)
-
-    if ([string]::IsNullOrWhiteSpace($Path)) { return '' }
-    $slash = $Path.LastIndexOf('/')
-    if ($slash -lt 0) { return '' }
-    return $Path.Substring(0, $slash)
-}
-
-function Get-RelativeLeafName {
-    param([string]$Path)
-
-    if ([string]::IsNullOrWhiteSpace($Path)) { return '' }
-    $slash = $Path.LastIndexOf('/')
-    if ($slash -lt 0) { return $Path }
-    return $Path.Substring($slash + 1)
-}
-
-function Test-LvlibOwnsNeighborPath {
-    param(
-        [Parameter(Mandatory)][string]$LibraryRelative,
-        [Parameter(Mandatory)][string]$MemberRelative,
-        [Parameter(Mandatory)]$ChangedPaths
-    )
-
-    $comparison = [System.StringComparison]::OrdinalIgnoreCase
-    $libraryDir = Get-RelativeParentPath -Path (ConvertTo-ComparableRelativePath -Path $LibraryRelative)
-    $memberPath = ConvertTo-ComparableRelativePath -Path $MemberRelative
-    $memberDir = Get-RelativeParentPath -Path $memberPath
-    $parentDir = Get-RelativeParentPath -Path $libraryDir
-    $besideLibrary = [string]::Equals($memberDir, $libraryDir, $comparison) -or
-        [string]::Equals($memberDir, $parentDir, $comparison)
-    if (-not $besideLibrary) { return $false }
-
-    $leaf = Get-RelativeLeafName -Path $memberPath
-    if (-not $leaf) { return $false }
-    foreach ($path in @($ChangedPaths)) {
-        $key = ConvertTo-ComparableRelativePath -Path $path
-        if (-not $key) { continue }
-        if (-not [string]::Equals((Get-RelativeParentPath -Path $key), $libraryDir, $comparison)) { continue }
-        if ([string]::Equals((Get-RelativeLeafName -Path $key), $leaf, $comparison)) { return $true }
-    }
-    return $false
-}
-
 function Resolve-LvlibUrl {
     param(
         [Parameter(Mandatory)][string]$LvlibFullPath,
@@ -231,26 +183,9 @@ function Resolve-LvlibUrl {
     if ([System.IO.Path]::IsPathRooted($decoded)) {
         return [System.IO.Path]::GetFullPath($decoded)
     }
-    # "../Main.vi" drops the .lvlib file name, so that member is beside the library.
-    # "Main.vi" and "../Logger/Main.vi" are relative to the library folder.
-    # Split with -split so PowerShell 7 does not skip the separator.
-    $lvlibFull = [System.IO.Path]::GetFullPath($LvlibFullPath)
-    $separator = [System.IO.Path]::DirectorySeparatorChar
-    $segments = @($decoded -split '[\\/]' | Where-Object { $_ -and $_ -ne '.' })
-    if ($segments.Count -eq 0) { return $null }
-    $libraryDirectory = Split-Path -Parent $lvlibFull
-    $folderName = Split-Path -Leaf $libraryDirectory
-    $relative = $segments -join $separator
-    $fromFile = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($lvlibFull, $relative))
-    $fromFolder = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($libraryDirectory, $relative))
-    $preferFolder = $segments.Count -eq 0 -or $segments[0] -ne '..' -or (
-        $segments.Count -ge 2 -and $segments[1].Equals($folderName, [System.StringComparison]::OrdinalIgnoreCase)
-    )
-    $preferred = if ($preferFolder) { $fromFolder } else { $fromFile }
-    $alternate = if ($preferFolder) { $fromFile } else { $fromFolder }
-    if (Test-Path -LiteralPath $preferred) { return $preferred }
-    if (Test-Path -LiteralPath $alternate) { return $alternate }
-    return $preferred
+    # LabVIEW stores a relative URL from the library file itself, so "../<name>" sits beside it.
+    $relative = $decoded -replace '[\\/]', [string][System.IO.Path]::DirectorySeparatorChar
+    return [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($LvlibFullPath, $relative))
 }
 
 function Get-LvlibMemberPaths {
@@ -262,7 +197,8 @@ function Get-LvlibMemberPaths {
     $members = New-Object System.Collections.Generic.List[string]
     [xml]$document = Get-Content -LiteralPath $LvlibFullPath -Raw
     $lvlibFull = [System.IO.Path]::GetFullPath($LvlibFullPath)
-    foreach ($node in @($document.SelectNodes('//Item[@URL]'))) {
+    # Friends List entries grant access; they are not members.
+    foreach ($node in @($document.SelectNodes('//Item[@URL and not(starts-with(@Type, "Friend"))]'))) {
         if ($null -eq $node) { continue }
         $url = [string]$node.GetAttribute('URL')
         if ([string]::IsNullOrWhiteSpace($url)) { continue }
@@ -304,9 +240,6 @@ function Get-AffectedLvlibs {
         $selected = $changed.Contains($relative)
         foreach ($member in @(Get-LvlibMemberPaths -Workspace $Workspace -LvlibFullPath $library.FullName)) {
             if ($changed.Contains($member)) { $selected = $true }
-            elseif (Test-LvlibOwnsNeighborPath -LibraryRelative $relative -MemberRelative $member -ChangedPaths $changed) {
-                $selected = $true
-            }
             if ([System.IO.Path]::GetExtension($member).Equals('.lvlib', [System.StringComparison]::OrdinalIgnoreCase)) {
                 if (-not $parentsByChild.ContainsKey($member)) {
                     $parentsByChild[$member] = New-Object System.Collections.Generic.List[string]

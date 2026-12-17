@@ -116,34 +116,37 @@ Describe 'ListChangedFiles.Workflow' {
     }
 
     It 'resolves a member URL relative to the lvlib file [REQ-053]' -Tag 'REQ-053' {
-        $root = Join-Path $TestDrive 'dqmh'
-        $logger = Join-Path $root 'DQMH_Example/Libraries/Logger'
-        New-Item -ItemType Directory -Path $logger -Force | Out-Null
-        $lvlib = Join-Path $logger 'Logger.lvlib'
-        $expected = [System.IO.Path]::GetFullPath((Join-Path $logger 'Main.vi'))
-        foreach ($url in @('../Main.vi', 'Main.vi', '../Logger/Main.vi')) {
-            Resolve-LvlibUrl -LvlibFullPath $lvlib -Url $url | Should -Be $expected
-        }
+        $root = Join-Path $TestDrive 'relative'
+        $libraryDir = Join-Path $root 'Group/Lib'
+        $friendDir = Join-Path $root 'Friend'
+        New-Item -ItemType Directory -Path $libraryDir, $friendDir -Force | Out-Null
+        $lvlib = Join-Path $libraryDir 'Lib.lvlib'
+        Resolve-LvlibUrl -LvlibFullPath $lvlib -Url '../Member.vi' |
+            Should -Be ([System.IO.Path]::GetFullPath((Join-Path $libraryDir 'Member.vi')))
+        Resolve-LvlibUrl -LvlibFullPath $lvlib -Url '../Sub/Member%20Two.vi' |
+            Should -Be ([System.IO.Path]::GetFullPath((Join-Path $libraryDir 'Sub/Member Two.vi')))
+        Resolve-LvlibUrl -LvlibFullPath $lvlib -Url '../../Shared.vi' |
+            Should -Be ([System.IO.Path]::GetFullPath((Join-Path $root 'Group/Shared.vi')))
         Set-Content -LiteralPath $lvlib -Encoding utf8 -Value @'
 <?xml version="1.0" encoding="utf-8"?>
 <Library LVVersion="20080000">
-  <Item Name="Logger.lvlib" Type="LVLib" URL="../Logger.lvlib"/>
-  <Item Name="Main.vi" Type="VI" URL="../Main.vi"/>
+  <Item Name="Friends List" Type="Friends List">
+    <Item Name="Friend.lvlib" Type="Friended Library" URL="../../../Friend/Friend.lvlib"/>
+  </Item>
+  <Item Name="Member.vi" Type="VI" URL="../Member.vi"/>
 </Library>
 '@
-        $affected = Get-AffectedLvlibs -Workspace $root -ChangedPaths @('DQMH_Example/Libraries/Logger/Main.vi')
-        @($affected) | Should -Be @('DQMH_Example/Libraries/Logger/Logger.lvlib')
-        $unfiltered = Get-ChangedFilesFromNameStatus -NameStatusLines @("M`tDQMH_Example/Libraries/Logger/Main.vi")
+        Set-Content -LiteralPath (Join-Path $friendDir 'Friend.lvlib') -Encoding utf8 -Value @'
+<?xml version="1.0" encoding="utf-8"?>
+<Library LVVersion="20080000">
+  <Item Name="Other.vi" Type="VI" URL="../Other.vi"/>
+</Library>
+'@
+        $unfiltered = Get-ChangedFilesFromNameStatus -NameStatusLines @("M`tGroup/Lib/Member.vi")
         $changedPaths = @(Get-LvlibChangedPaths -Groups $unfiltered)
-        @(Get-AffectedLvlibs -Workspace $root -ChangedPaths $changedPaths) |
-            Should -Be @('DQMH_Example/Libraries/Logger/Logger.lvlib')
-        New-Item -ItemType File -Path (Join-Path $logger 'Main.vi') -Force | Out-Null
-        New-Item -ItemType File -Path (Join-Path $root 'DQMH_Example/Libraries/Main.vi') -Force | Out-Null
-        Resolve-LvlibUrl -LvlibFullPath $lvlib -Url '../Main.vi' | Should -Be $expected
-        $ownsNeighbor = Test-LvlibOwnsNeighborPath `
-            -LibraryRelative 'DQMH_Example/Libraries/Logger/Logger.lvlib' `
-            -MemberRelative 'DQMH_Example/Libraries/Main.vi' `
-            -ChangedPaths @('DQMH_Example/Libraries/Logger/Main.vi')
-        $ownsNeighbor | Should -BeTrue
+        @(Get-AffectedLvlibs -Workspace $root -ChangedPaths $changedPaths) | Should -Be @('Group/Lib/Lib.lvlib')
+        @(Get-AffectedLvlibs -Workspace $root -ChangedPaths @('Group/Member.vi')).Count | Should -Be 0
+        @(Get-AffectedLvlibs -Workspace $root -ChangedPaths @('Friend/Friend.lvlib') -IncludeParentLvlibs) |
+            Should -Be @('Friend/Friend.lvlib')
     }
 }
