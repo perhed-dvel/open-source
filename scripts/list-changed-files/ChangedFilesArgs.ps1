@@ -95,11 +95,12 @@ function Get-ChangedFilesFromNameStatus {
         }
     }
 
+    # Plain arrays. @() around List[object] throws "Argument types do not match" on PowerShell 7.6.
     return [pscustomobject]@{
-        Files    = $files
-        Added    = $added
-        Modified = $modified
-        Deleted  = $deleted
+        Files    = $files.ToArray()
+        Added    = $added.ToArray()
+        Modified = $modified.ToArray()
+        Deleted  = $deleted.ToArray()
     }
 }
 
@@ -184,9 +185,8 @@ function Resolve-LvlibUrl {
     if ([System.IO.Path]::IsPathRooted($decoded)) {
         return [System.IO.Path]::GetFullPath($decoded)
     }
-    $base = Split-Path -Parent $LvlibFullPath
-    # LabVIEW library URLs use forward slashes. Combine and GetFullPath normalize on Windows.
-    return [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($base, $decoded))
+    # LabVIEW stores a member URL relative to the .lvlib file, so "../Main.vi" is the VI beside the library.
+    return [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($LvlibFullPath, $decoded))
 }
 
 function Get-LvlibMemberPaths {

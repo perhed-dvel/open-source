@@ -84,22 +84,22 @@ Describe 'ListChangedFiles.Workflow' {
         Set-Content -LiteralPath (Join-Path $grand 'Grand.lvlib') -Encoding utf8 -Value @'
 <?xml version="1.0" encoding="utf-8"?>
 <Library LVVersion="20080000">
-  <Item Name="Parent.lvlib" Type="LVLib" URL="../Parent/Parent.lvlib"/>
+  <Item Name="Parent.lvlib" Type="LVLib" URL="../../Parent/Parent.lvlib"/>
 </Library>
 '@
         Set-Content -LiteralPath (Join-Path $parent 'Parent.lvlib') -Encoding utf8 -Value @'
 <?xml version="1.0" encoding="utf-8"?>
 <Library LVVersion="20080000">
-  <Item Name="Parent.lvlib" Type="LVLib" URL="../Parent/Parent.lvlib"/>
-  <Item Name="Foo.vi" Type="VI" URL="../Parent/Foo.vi"/>
-  <Item Name="Child.lvlib" Type="LVLib" URL="../Child/Child.lvlib"/>
+  <Item Name="Parent.lvlib" Type="LVLib" URL="../Parent.lvlib"/>
+  <Item Name="Foo.vi" Type="VI" URL="../Foo.vi"/>
+  <Item Name="Child.lvlib" Type="LVLib" URL="../../Child/Child.lvlib"/>
 </Library>
 '@
         Set-Content -LiteralPath (Join-Path $child 'Child.lvlib') -Encoding utf8 -Value @'
 <?xml version="1.0" encoding="utf-8"?>
 <Library LVVersion="20080000">
-  <Item Name="Child.lvlib" Type="LVLib" URL="../Child/Child.lvlib"/>
-  <Item Name="Bar.vi" Type="VI" URL="../Child/Bar.vi"/>
+  <Item Name="Child.lvlib" Type="LVLib" URL="../Child.lvlib"/>
+  <Item Name="Bar.vi" Type="VI" URL="../Bar.vi"/>
 </Library>
 '@
 
