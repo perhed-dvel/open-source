@@ -81,4 +81,4 @@ pwsh -File actions/Invoke-OSAction.ps1 -ActionName create-comparison-report -Arg
 - `0` - comparisons finished, or no modified VIs were found
 - non-zero - git diff failed, image pull failed, LabVIEWCLI failed, a report was missing, or `fail_on_difference` found differences
 
-`-LabVIEWPath` and `-Headless` are passed with the documented `CreateComparisonReport` arguments. If `CreateComparisonReport -Help` on the image rejects either flag, drop only the rejected flag in `scripts/create-comparison-report/ComparisonReport.ps1`.
+`-LabVIEWPath` and `-Headless` are passed with the documented `CreateComparisonReport` arguments. If `CreateComparisonReport -Help` on the image rejects either flag, drop only the rejected flag in `scripts/create-comparison-report/ComparisonReportArgs.ps1`.

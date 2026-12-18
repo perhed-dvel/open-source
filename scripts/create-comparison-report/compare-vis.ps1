@@ -11,7 +11,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-. "$PSScriptRoot\ComparisonReport.ps1"
+. "$PSScriptRoot\ComparisonReportArgs.ps1"
 
 $items = @(Get-Content -Raw -Path $ManifestPath | ConvertFrom-Json)
 $results = @()

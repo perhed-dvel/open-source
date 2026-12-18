@@ -13,7 +13,7 @@ Describe 'CreateComparisonReport.Workflow' {
         $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..' '..')).Path
         Import-Module (Join-Path $repoRoot 'actions' 'OpenSourceActions.psd1') -Force
         . (Join-Path $repoRoot 'scripts' 'list-changed-files' 'ChangedFilesArgs.ps1')
-        . (Join-Path $repoRoot 'scripts' 'create-comparison-report' 'ComparisonReport.ps1')
+        . (Join-Path $repoRoot 'scripts' 'create-comparison-report' 'ComparisonReportArgs.ps1')
     }
 
     It 'validates action.yml exists [REQ-048]' -Tag 'REQ-048' {
