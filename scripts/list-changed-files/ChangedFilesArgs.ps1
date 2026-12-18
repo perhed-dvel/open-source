@@ -16,17 +16,49 @@ function Get-ChangedFileExtensionList {
         }
         $items += $token
     }
+    # One array, including when there is a single extension. Callers assign this
+    # directly. @() around the call stores that array as one entry.
     return ,$items
+}
+
+function Add-FlatExtensionToken {
+    param(
+        $Value,
+        $Flat
+    )
+
+    if ($null -eq $Value) { return }
+    # A wrapped list is one entry whose value is the extension array.
+    # Walk it. [string] on that array is "System.Object[]", which drops .vi.
+    if ($Value -isnot [string] -and $Value -is [System.Collections.IEnumerable]) {
+        foreach ($child in $Value) {
+            Add-FlatExtensionToken -Value $child -Flat $Flat
+        }
+        return
+    }
+    foreach ($part in ([string]$Value -split '[,\s]+')) {
+        $token = $part.Trim()
+        if (-not $token) { continue }
+        if (-not $token.StartsWith('.')) { $token = '.' + $token }
+        $Flat.Add($token)
+    }
+}
+
+function Get-FlatExtensionList {
+    param($Extensions)
+
+    $flat = New-Object System.Collections.Generic.List[string]
+    Add-FlatExtensionToken -Value $Extensions -Flat $flat
+    return $flat.ToArray()
 }
 
 function Test-ChangedFileExtension {
     param(
         [Parameter(Mandatory)][string]$Path,
-        [string[]]$Extensions
+        $Extensions
     )
 
-    # An unbound [string[]] is $null, and @($null) has one element.
-    $candidates = @($Extensions | Where-Object { $_ })
+    $candidates = @(Get-FlatExtensionList -Extensions $Extensions)
     if ($candidates.Count -eq 0) {
         return $true
     }
@@ -42,7 +74,7 @@ function Test-ChangedFileExtension {
 function Get-ChangedFilesFromNameStatus {
     param(
         [string[]]$NameStatusLines,
-        [string[]]$Extensions
+        $Extensions
     )
 
     $files = New-Object System.Collections.Generic.List[string]
@@ -111,7 +143,8 @@ function Get-ChangedFilesSinceRef {
         [string]$Extensions
     )
 
-    $extensionList = @(Get-ChangedFileExtensionList -Extensions $Extensions)
+    # Direct assignment. @() stores the returned extension array as one entry.
+    $extensionList = Get-ChangedFileExtensionList -Extensions $Extensions
     $nameStatus = Get-GitNameStatusSinceRef -BaseRef $BaseRef
     return Get-ChangedFilesFromNameStatus -NameStatusLines $nameStatus -Extensions $extensionList
 }

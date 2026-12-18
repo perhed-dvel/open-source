@@ -41,7 +41,8 @@ function Add-GitHubMultilineOutput {
 
 try {
     $nameStatus = Get-GitNameStatusSinceRef -BaseRef $BaseRef
-    $extensionList = @(Get-ChangedFileExtensionList -Extensions $Extensions)
+    # Direct assignment. @() stores the returned extension array as one entry.
+    $extensionList = Get-ChangedFileExtensionList -Extensions $Extensions
     $groups = Get-ChangedFilesFromNameStatus -NameStatusLines $nameStatus -Extensions $extensionList
     $allGroups = Get-ChangedFilesFromNameStatus -NameStatusLines $nameStatus
     $files = @($groups.Files)

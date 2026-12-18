@@ -20,7 +20,7 @@ function Get-ListedFiles {
         throw "Directory is outside the workspace: $Directory"
     }
 
-    # Keep the returned list intact. @() turns two extensions into one System.Object[] entry.
+    # Direct assignment keeps one extension and several extensions as one list.
     $extensionList = Get-ChangedFileExtensionList -Extensions $Extensions
     $files = New-Object System.Collections.Generic.List[string]
     foreach ($item in @(Get-ChildItem -LiteralPath $directoryFull -Recurse -File)) {

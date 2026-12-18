@@ -75,6 +75,29 @@ Describe 'ListChangedFiles.Workflow' {
         @($dotted.Added).Count | Should -Be 0
     }
 
+    It 'keeps a vi when the extension list is one comma-separated value or wrapped by @() [REQ-053]' -Tag 'REQ-053' {
+        $line = "M`tDQMH_Example/Libraries/Logger/Main.vi"
+        $joined = Get-ChangedFilesFromNameStatus -NameStatusLines @($line) -Extensions '.vi,.ctl,.vit'
+        @($joined.Modified).Count | Should -Be 1
+        $joined.Modified[0].Path | Should -Be 'DQMH_Example/Libraries/Logger/Main.vi'
+
+        $wrapped = @(Get-ChangedFileExtensionList -Extensions '.vi,.ctl,.vit')
+        $groups = Get-ChangedFilesFromNameStatus -NameStatusLines @($line) -Extensions $wrapped
+        @($groups.Modified).Count | Should -Be 1
+        $groups.Modified[0].Path | Should -Be 'DQMH_Example/Libraries/Logger/Main.vi'
+
+        $direct = Get-ChangedFileExtensionList -Extensions '.vi,.ctl,.vit'
+        $assigned = Get-ChangedFilesFromNameStatus -NameStatusLines @($line) -Extensions $direct
+        @($assigned.Modified).Count | Should -Be 1
+        $assigned.Modified[0].Path | Should -Be 'DQMH_Example/Libraries/Logger/Main.vi'
+
+        $empty = Get-ChangedFileExtensionList -Extensions ''
+        $kept = Get-ChangedFilesFromNameStatus -NameStatusLines @($line) -Extensions $empty
+        @($kept.Files) | Should -Be @('DQMH_Example/Libraries/Logger/Main.vi')
+        $blank = Get-ChangedFilesFromNameStatus -NameStatusLines @($line) -Extensions ''
+        @($blank.Files) | Should -Be @('DQMH_Example/Libraries/Logger/Main.vi')
+    }
+
     It 'selects a library whose member changed and skips its parent [REQ-053]' -Tag 'REQ-053' {
         $root = Join-Path $TestDrive 'workspace'
         $parent = Join-Path $root 'Parent'
