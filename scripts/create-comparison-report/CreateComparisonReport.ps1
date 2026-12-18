@@ -39,6 +39,9 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 . (Join-Path $PSScriptRoot '..' 'labview-cli-docker' 'WindowsContainer.ps1')
+# Host-only. compare-vis.ps1 also dot-sources ComparisonReport.ps1, and the
+# container's Windows PowerShell 5.1 cannot load this path.
+. (Join-Path $PSScriptRoot '..' 'list-changed-files' 'ChangedFilesArgs.ps1')
 . (Join-Path $PSScriptRoot 'ComparisonReport.ps1')
 
 function Remove-BaseRefWorktree {

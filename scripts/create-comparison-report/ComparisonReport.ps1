@@ -1,5 +1,3 @@
-. (Join-Path $PSScriptRoot '..' 'list-changed-files' 'ChangedFilesArgs.ps1')
-
 function Get-LabVIEWDiffGroups {
     param(
         [string[]]$NameStatusLines
