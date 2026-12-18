@@ -60,6 +60,7 @@ nav:
           - Create Comparison Report: actions/create-comparison-report.md
           - Generate Release Notes: actions/generate-release-notes.md
           - List Changed Files: actions/list-changed-files.md
+          - List Files: actions/list-files.md
           - Generate SBOM: actions/generate-sbom.md
           - Build Spec All Docker Windows: actions/build-spec-all-docker-windows.md
           - Build Spec Multi Docker Windows: actions/build-spec-multi-docker-windows.md

@@ -1,6 +1,6 @@
 @{
   RootModule            = 'OpenSourceActions.psm1'
-  ModuleVersion         = '1.8.0'
+  ModuleVersion         = '1.9.0'
   GUID                  = '8c0a64c5-6a52-4d7e-9f74-8f79f21f1b2c'
   Author                = 'LabVIEW Community CI/CD'
   CompanyName           = 'LabVIEW Community'
@@ -28,6 +28,7 @@
     'Invoke-GenerateReleaseNotes'
     'Invoke-GenerateSbom'
     'Invoke-ListChangedFiles'
+    'Invoke-ListFiles'
     'Invoke-MassCompile'
     'Invoke-MissingInProject'
     'Invoke-ModifyVIPBDisplayInfo'
@@ -61,6 +62,7 @@
         '1.6.0 - Add zip-folder. Zip a workspace folder recursively to a relative or absolute path.'
         '1.7.0 - Add run-caraya-tests. Run Caraya VIs in one Windows container and write a JUnit report.'
         '1.8.0 - Add list-changed-files. List files changed since a base ref, with an optional extension filter and the libraries whose members changed.'
+        '1.9.0 - Add list-files. List files under a directory, with an optional extension filter.'
       )
     }
   }

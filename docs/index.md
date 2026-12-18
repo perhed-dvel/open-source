@@ -35,6 +35,7 @@ Open Source LabVIEW Actions unifies LabVIEW [CI/CD](glossary.md#ci-cd) scripts b
 | [create-comparison-report](actions/create-comparison-report.md) | Compare changed VIs with LabVIEWCLI CreateComparisonReport inside a Windows LabVIEW container. |
 | [generate-release-notes](actions/generate-release-notes.md) | Generate release notes from the git history and write them to a markdown file. |
 | [list-changed-files](actions/list-changed-files.md) | List files changed between a base ref and HEAD, with an optional extension filter. |
+| [list-files](actions/list-files.md) | List files under a directory, with an optional extension filter. |
 | [generate-sbom](actions/generate-sbom.md) | Generate a CycloneDX SBOM for a LabVIEW build spec using `vipm sbom`. |
 | [mass-compile](actions/mass-compile.md) | Mass compile a directory with LabVIEWCLI inside a Windows LabVIEW container. |
 | [missing-in-project](actions/missing-in-project.md) | Check that all files in a LabVIEW project are present by scanning for items missing from the `.lvproj`. |

@@ -1,0 +1,51 @@
+name: 'List Files'
+description: 'List files under a directory'
+inputs:
+  directory:
+    description: 'Directory to scan, relative to the workspace.'
+    required: true
+  extensions:
+    description: 'Comma-separated extensions such as .vi,.ctl. A leading dot is optional. Empty includes every file.'
+    required: false
+    default: ''
+  working_directory:
+    description: 'Working directory where the action will run.'
+    required: false
+  log_level:
+    description: 'Verbosity level (ERROR, WARN, INFO, DEBUG).'
+    default: 'INFO'
+    required: false
+  dry_run:
+    description: 'If true, simulate the action without side effects.'
+    default: false
+    required: false
+
+outputs:
+  files:
+    description: 'Files under the directory, one workspace-relative path per line.'
+    value: ${{ steps.dispatch.outputs.files }}
+  count:
+    description: 'Number of files under the directory.'
+    value: ${{ steps.dispatch.outputs.count }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Dispatch list-files
+      id: dispatch
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $args = @{
+          Directory  = '${{ inputs.directory }}'
+          Extensions = '${{ inputs.extensions }}'
+        }
+        $params = @{
+          ActionName = 'list-files'
+          ArgsJson   = ($args | ConvertTo-Json -Compress)
+          LogLevel   = '${{ inputs.log_level }}'
+        }
+        if ('${{ inputs.dry_run }}' -eq 'true') { $params['DryRun'] = $true }
+        if ('${{ inputs.working_directory }}') { $params['WorkingDirectory'] = '${{ inputs.working_directory }}' }
+        & '${{ github.action_path }}/../actions/Invoke-OSAction.ps1' @params
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

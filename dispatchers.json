@@ -1009,6 +1009,32 @@
       }
     }
   },
+  "Invoke-ListFiles": {
+    "description": "Lists files under a directory. Directory: Directory to scan, relative to the workspace. Extensions: Comma-separated extensions such as vi and ctl, with or without a leading dot, and empty includes every file. DryRun: If set, prints the command instead of executing it. gcliPath: Optional path prepended to PATH for locating the g CLI.",
+    "parameters": {
+      "Directory": {
+        "type": "string",
+        "required": true,
+        "description": "Directory to scan, relative to the workspace"
+      },
+      "DryRun": {
+        "type": "boolean",
+        "required": false,
+        "description": "If set, prints the command instead of executing it"
+      },
+      "Extensions": {
+        "type": "string",
+        "required": false,
+        "default": "",
+        "description": "Comma-separated extensions such as vi and ctl, with or without a leading dot, and empty includes every file"
+      },
+      "gcliPath": {
+        "type": "string",
+        "required": false,
+        "description": "Optional path prepended to PATH for locating the g CLI"
+      }
+    }
+  },
   "Invoke-MassCompile": {
     "description": "Mass compiles a directory with LabVIEWCLI inside a Windows LabVIEW container. MinimumSupportedLVVersion: LabVIEW version year for the compile (for example 2026). SupportedBitness: Bitness of the LabVIEW environment (\"32\" or \"64\"). DirectoryToCompile: Directory to mass compile, relative to the workspace. MassCompileLogFile: Optional log file path, relative to the workspace. NumOfVIsToCache: Optional number of VIs to cache. Values below 0 omit the argument. DockerImage: Docker image name. ImageTag: Docker image tag. SkipPullIfPresent: When true, skip docker pull if the image is already present. DryRun: If set, prints the command instead of executing it.",
     "parameters": {

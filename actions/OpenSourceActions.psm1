@@ -1256,6 +1256,31 @@ function Invoke-ListChangedFiles {
         -gcliPath $gcliPath
 }
 
+# Lists files under a directory.
+# Directory: Directory to scan, relative to the workspace.
+# Extensions: Comma-separated extensions such as vi and ctl, with or without a leading dot, and empty includes every file.
+# DryRun: If set, prints the command instead of executing it.
+# gcliPath: Optional path prepended to PATH for locating the g CLI.
+function Invoke-ListFiles {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] [string] $Directory,
+        [Parameter()] [string] $Extensions = '',
+        [switch] $DryRun,
+        [string] $gcliPath
+    )
+    Write-Information "Invoking ListFiles" -InformationAction Continue
+    $arguments = @{
+        Directory  = $Directory
+        Extensions = $Extensions
+    }
+    return Invoke-OpenSourceActionScript `
+        -ScriptSegments @('list-files', 'ListFiles.ps1') `
+        -Arguments $arguments `
+        -DryRun:$DryRun `
+        -gcliPath $gcliPath
+}
+
 # Mass compiles a directory with LabVIEWCLI inside a Windows LabVIEW container.
 # MinimumSupportedLVVersion: LabVIEW version year for the compile (for example 2026).
 # SupportedBitness: Bitness of the LabVIEW environment ("32" or "64").
